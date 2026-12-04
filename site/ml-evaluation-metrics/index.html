@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="senac" data-theme-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML/AI Evaluation Metrics: One Case, Six Questions</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Master Design System Stylesheet -->
+  <link rel="stylesheet" href="Lousix/styles.css">
+
+  <!-- MathJax Configuration & Script for MathML/LaTeX rendering -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="Lousix/mathjax/tex-svg.js"></script>
+
+  <!-- Typography & Legibility Enhancements -->
+  <style>
+    .slide {
+      font-size: 1.05rem;
+    }
+    .slide-header h2 {
+      font-size: 2.35rem;
+      margin-bottom: 0.4rem;
+    }
+    .slide-header .subtitle {
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+    .card h3, .card h4 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .card p, .card li {
+      font-size: 1.04rem;
+      line-height: 1.58;
+    }
+    .card ul {
+      padding-left: 1.35rem;
+      margin: 0.4rem 0;
+    }
+    .card li {
+      margin-bottom: 0.45rem;
+    }
+    .card li:last-child {
+      margin-bottom: 0;
+    }
+    .slide > p,
+    .slide p[style*="font-size: 0.85rem"],
+    .slide p[style*="font-size: 0.86rem"],
+    .slide p[style*="font-size: 0.88rem"] {
+      font-size: 0.96rem !important;
+      line-height: 1.55;
+    }
+    .code-container pre, .code-container code {
+      font-size: 0.92rem !important;
+      line-height: 1.5;
+    }
+    .sprint-badge {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+    }
+
+    /* Dark theme SVG & Lightbox legibility (scoped to this slideset only) */
+    [data-theme-mode="dark"] .lightbox-content svg,
+    body:not(.light-theme) .lightbox-content svg {
+      background: var(--bg-surface, #0D1321) !important;
+      border: 1px solid var(--bg-card-border, rgba(255, 255, 255, 0.15));
+    }
+    [data-theme-mode="dark"] .slide svg g[opacity="0.38"],
+    body:not(.light-theme) .slide svg g[opacity="0.38"],
+    [data-theme-mode="dark"] .lightbox-content svg g[opacity="0.38"],
+    body:not(.light-theme) .lightbox-content svg g[opacity="0.38"] {
+      opacity: 0.62;
+    }
+
+    /* Narrative cut: act dividers name who asks the question */
+    .act-asker {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+    }
+    .big-figure {
+      font-family: var(--font-heading);
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0.4rem 0;
+    }
+  
+    /* Light theme: SVG text with colors meant for dark backgrounds */
+    [data-theme-mode="light"] .slide svg text[fill="#e2e8f0"],
+    body.light-theme .slide svg text[fill="#e2e8f0"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#e2e8f0"],
+    body.light-theme .lightbox-content svg text[fill="#e2e8f0"] { fill: var(--text-main, #0f172a) !important; }
+    [data-theme-mode="light"] .slide svg text[fill="#cbd5e1"],
+    body.light-theme .slide svg text[fill="#cbd5e1"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#cbd5e1"],
+    body.light-theme .lightbox-content svg text[fill="#cbd5e1"],
+    [data-theme-mode="light"] .slide svg text[fill="#94a3b8"],
+    body.light-theme .slide svg text[fill="#94a3b8"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#94a3b8"],
+    body.light-theme .lightbox-content svg text[fill="#94a3b8"],
+    [data-theme-mode="light"] .slide svg text[fill="#64748b"],
+    body.light-theme .slide svg text[fill="#64748b"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#64748b"],
+    body.light-theme .lightbox-content svg text[fill="#64748b"] { fill: var(--text-muted, #475569) !important; }
+    [data-theme-mode="light"] .slide svg text[fill="#6ee7b7"],
+    body.light-theme .slide svg text[fill="#6ee7b7"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#6ee7b7"],
+    body.light-theme .lightbox-content svg text[fill="#6ee7b7"],
+    [data-theme-mode="light"] .slide svg text[fill="#10b981"],
+    body.light-theme .slide svg text[fill="#10b981"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#10b981"],
+    body.light-theme .lightbox-content svg text[fill="#10b981"] { fill: #047857 !important; }
+    [data-theme-mode="light"] .slide svg text[fill="#c4b5fd"],
+    body.light-theme .slide svg text[fill="#c4b5fd"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#c4b5fd"],
+    body.light-theme .lightbox-content svg text[fill="#c4b5fd"],
+    [data-theme-mode="light"] .slide svg text[fill="#a78bfa"],
+    body.light-theme .slide svg text[fill="#a78bfa"],
+    [data-theme-mode="light"] .lightbox-content svg text[fill="#a78bfa"],
+    body.light-theme .lightbox-content svg text[fill="#a78bfa"] { fill: #6d28d9 !important; }
+  
+    /* Print view: keep presenter notes clear of the slide badge */
+    body.print-mode .slide aside.notes { margin-bottom: 0.9rem !important; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-mesh"></div>
+  <div class="progress-container"><div class="progress-bar-fill"></div></div>
+
+  <div class="presentation-container">
+    <header class="top-bar">
+      <div class="logo">
+        <span class="logo-accent">Slide</span> Library
+        <span class="version-tag">v3.0.0 Multi-Theme</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button class="btn-ctrl" id="btn-aspect" title="Proporção do Slide: Livre, 4:3, 16:10, 16:9 (A)">▭ Livre (A)</button>
+        <button class="btn-ctrl" id="btn-theme" title="Alternar Modo Claro / Escuro (T)">☀️ Claro (T)</button>
+        <div class="badge-delivery">ML/AI Metrics</div>
+      </div>
+    </header>
+
+    <main class="slides-deck">
+
+      <!-- ================================================================
+           ABERTURA
+           ================================================================ -->
+
+      <!-- SLIDE 01: Title Slide (original 1) -->
+      <section class="slide active" id="slide-1">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Slide 1)</h4>
+          <p>Visão geral executiva das métricas de avaliação em ML e IA. Contextualizar a diferença fundamental entre métricas agregadas (ex: Acurácia, AUC-ROC) e métricas de decisão/confiabilidade sob desbalanceamento severo de classes.</p>
+        </aside>
+
+        <div style="text-align: center; max-width: 950px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; height: 100%;">
+          <div style="color: var(--primary-teal); font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 1rem;">
+            Machine Learning Engineering &amp; Data Science
+          </div>
+          <h1 style="font-family: var(--font-heading); font-size: 2.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; color: var(--text-main);">
+            Evaluation Metrics for ML/AI
+          </h1>
+          <p style="font-size: 1.25rem; color: var(--secondary-amber); font-weight: 600; margin-bottom: 2rem;">
+            Building Real Intuition: From the Confusion Matrix to Explainability Faithfulness
+          </p>
+
+          <div class="card highlight" style="display: inline-block; width: 100%; text-align: left; padding: 1.2rem 1.8rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 2.5rem; flex-wrap: wrap;">
+              <div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Docentes</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">Prof. Fábio Chicout &amp; Prof. Pedro Liberal</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Domínio / Tópico</div>
+                <div style="font-size: 0.95rem; font-weight: 600; color: var(--primary-teal);">Decision-Making, Confusion Matrix &amp; Faithfulness</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW: The Hook -->
+      <section class="slide" id="hook">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Gancho)</h4>
+          <p>Abrir com a pergunta, sem responder. Pedir que a plateia vote: A ou B? A maioria escolhe A por intuição, mas a acurácia escolhe B. Os números são os do benchmark que acompanha o deck inteiro (TP 18, FN 2, FP 180, TN 9.800).</p>
+          <p>Prometer: ao final voltamos a esta pergunta, e cada parte do deck é uma pessoa do SOC fazendo uma pergunta diferente sobre o mesmo modelo.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">The Opening Question</span>
+          <h2>Two Detectors. Which One Would You Deploy?</h2>
+          <div class="subtitle">Same benchmark: 10,000 user accounts, 20 of them truly compromised (prevalence 0.2%).</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-teal">
+            <h4>Model A: our classifier</h4>
+            <div class="big-figure" style="color: var(--primary-teal);">98.18%</div>
+            <p>accuracy. Raises 198 alerts and catches 18 of the 20 compromised accounts.</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>Model B: never raises an alert</h4>
+            <div class="big-figure" style="color: var(--secondary-amber);">99.80%</div>
+            <p>accuracy. Raises zero alerts and catches none of the 20 compromised accounts.</p>
+          </div>
+        </div>
+        <div class="card highlight">
+          <p>By the most familiar metric, the model that does nothing wins. The rest of this deck follows one benchmark through the questions people in a Security Operations Center actually ask, and each question needs a different metric.</p>
+        </div>
+      </section>
+
+      <!-- NEW: Roadmap (replaces original 2) -->
+      <section class="slide" id="roadmap">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Roteiro)</h4>
+          <p>Mostrar que o deck é uma história: um mesmo caso, seis perguntas, cada uma feita por alguém do SOC. A matriz do benchmark fica no rodapé para a plateia guardar os quatro números.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Roadmap</span>
+          <h2>One Case, Six Questions</h2>
+          <div class="subtitle">Each act is a different person in the SOC asking a different question about the same model.</div>
+        </div>
+        <table class="matrix-table" style="max-width: 980px; margin: 0.6rem auto; font-size: 1.02rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.02rem; padding: 0.75rem 1rem;">Act</th>
+              <th style="font-size: 1.02rem; padding: 0.75rem 1rem;">Who asks</th>
+              <th style="font-size: 1.02rem; padding: 0.75rem 1rem;">The question</th>
+              <th style="font-size: 1.02rem; padding: 0.75rem 1rem;">Metric that answers it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b>1. The Toolkit</b></td>
+              <td style="padding: 0.65rem 1rem;">Everyone</td>
+              <td style="padding: 0.65rem 1rem;">What kinds of mistakes can a classifier make?</td>
+              <td style="padding: 0.65rem 1rem;">Confusion matrix, prevalence</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b style="color: var(--primary-teal);">2. Coverage</b></td>
+              <td style="padding: 0.65rem 1rem;">Leadership</td>
+              <td style="padding: 0.65rem 1rem;">Did we catch the attackers?</td>
+              <td style="padding: 0.65rem 1rem;">Recall</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b style="color: #f43f5e;">3. Trust</b></td>
+              <td style="padding: 0.65rem 1rem;">Analyst</td>
+              <td style="padding: 0.65rem 1rem;">Can I trust the alert queue?</td>
+              <td style="padding: 0.65rem 1rem;">Precision / FDR</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b style="color: var(--secondary-amber);">4. One Number</b></td>
+              <td style="padding: 0.65rem 1rem;">SOC manager</td>
+              <td style="padding: 0.65rem 1rem;">Which single KPI do I report?</td>
+              <td style="padding: 0.65rem 1rem;">Accuracy, F1, MCC</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b>5. The Decision</b></td>
+              <td style="padding: 0.65rem 1rem;">SOC manager</td>
+              <td style="padding: 0.65rem 1rem;">Which mistake costs more?</td>
+              <td style="padding: 0.65rem 1rem;">Decision framework, threshold curves</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.65rem 1rem;"><b style="color: #10b981;">6. Explanation</b></td>
+              <td style="padding: 0.65rem 1rem;">Analyst / auditor</td>
+              <td style="padding: 0.65rem 1rem;">Why did the model flag this account?</td>
+              <td style="padding: 0.65rem 1rem;">Faithfulness (Deletion AUC)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.6rem; text-align: center;">One running case for every example: 10,000 accounts, 20 compromised (prevalence 0.2%). Model A at its default threshold: TP 18 · FN 2 · FP 180 · TN 9,800.</p>
+      </section>
+
+      <!-- ================================================================
+           ATO 1: A FERRAMENTA
+           ================================================================ -->
+
+      <!-- NEW: Act 1 Divider -->
+      <section class="slide" id="act-1">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 1)</h4>
+          <p>Antes de qualquer pergunta, a ferramenta: dois tipos de erro, a matriz e a prevalência. Aqui o benchmark de 10.000 contas é apresentado pela primeira vez; ele volta em todos os atos.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: var(--primary-teal); font-family: var(--font-heading); margin-bottom: 0.5rem;">01</div>
+          <div class="sprint-badge badge-lec" style="margin-bottom: 1rem;">Act 1 · The Toolkit</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">Every Mistake Is a Gap or Noise</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">The four numbers every answer in this deck is built from</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 3): Foundations - One Idea -->
+      <section class="slide" id="slide-3">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations</span>
+          <h2>One Idea That Explains Every Metric</h2>
+          <div class="subtitle">Every classifier makes two kinds of mistakes: it can miss a real positive, or it can wrongly flag a negative as positive.</div>
+        </div>
+        <div class="card highlight" style="margin-bottom: 1rem;">
+          <ul>
+            <li><b>Gaps</b> - false negatives. Real problems the model failed to catch.</li>
+            <li><b>Noise</b> - false positives. False alarms the model raised.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p>Every metric you will ever encounter is just a different lens on the tradeoff between gaps and noise. Keep that sentence in mind - it carries through the entire deck.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 4): Foundations - The Confusion Matrix -->
+      <section class="slide" id="slide-4">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations</span>
+          <h2>The Confusion Matrix</h2>
+          <div class="subtitle">Four numbers are the source of every metric in Acts 1 to 5. Everything else is a ratio built from these.</div>
+        </div>
+        <table class="matrix-table" style="max-width: 800px; margin: 1.2rem auto; font-size: 1.1rem;">
+          <thead>
+            <tr>
+              <th style="width: 22%;"></th>
+              <th style="text-align: center; font-size: 1.1rem; padding: 1rem;">Predicted Positive</th>
+              <th style="text-align: center; font-size: 1.1rem; padding: 1rem;">Predicted Negative</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th style="font-size: 1.05rem; font-weight: 700; text-align: right; padding: 1.1rem 1.2rem;">Actual Positive</th>
+              <td style="font-size: 1.08rem; padding: 1.1rem 1.4rem; line-height: 1.45;"><b style="color: var(--primary-teal); font-size: 1.2rem;">TP</b> - true positive: a hit.</td>
+              <td style="font-size: 1.08rem; padding: 1.1rem 1.4rem; line-height: 1.45;"><b style="color: var(--primary-teal); font-size: 1.2rem;">FN</b> - false negative: a miss (a "gap").</td>
+            </tr>
+            <tr>
+              <th style="font-size: 1.05rem; font-weight: 700; text-align: right; padding: 1.1rem 1.2rem;">Actual Negative</th>
+              <td style="font-size: 1.08rem; padding: 1.1rem 1.4rem; line-height: 1.45;"><b style="color: var(--primary-teal); font-size: 1.2rem;">FP</b> - false positive: a false alarm ("noise").</td>
+              <td style="font-size: 1.08rem; padding: 1.1rem 1.4rem; line-height: 1.45;"><b style="color: var(--primary-teal); font-size: 1.2rem;">TN</b> - true negative: a correct rejection.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem; text-align: center; max-width: 850px; margin-left: auto; margin-right: auto;">Notice the two directions: reading across a ROW asks a question about actual truth; reading down a COLUMN asks a question about the model prediction. That distinction matters a lot in the next few slides.</p>
+      </section>
+
+      <!-- SLIDE (original 5): Foundations - Marginal Totals & Prevalence -->
+      <section class="slide" id="slide-5">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations — Marginals</span>
+          <h2>The Totals Around the Matrix</h2>
+          <div class="subtitle">Before calculating any rates, look at the sums along the edges of the confusion matrix.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-teal">
+            <h4>Condition Marginals (Rows)</h4>
+            <p><b>Real Positives ($P$):</b> $P = \text{TP} + \text{FN}$</p>
+            <p style="margin-top: 0.4rem;"><b>Real Negatives ($N$):</b> $N = \text{FP} + \text{TN}$</p>
+            <p style="margin-top: 0.4rem;"><b>Total Population:</b> $\text{Total} = P + N$</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>Prediction Marginals (Columns)</h4>
+            <p><b>Predicted Positives ($P'$):</b> $P' = \text{TP} + \text{FP}$ (total alerts)</p>
+            <p style="margin-top: 0.4rem;"><b>Predicted Negatives ($N'$):</b> $N' = \text{FN} + \text{TN}$ (total clearances)</p>
+            <p style="margin-top: 0.4rem;"><b>Balance:</b> $P' + N' = \text{Total}$</p>
+          </div>
+        </div>
+        <div class="card highlight" style="text-align: center;">
+          <p>One of these totals matters more than the rest: how many real positives exist at all. That is <b>prevalence</b>, and our running case makes it concrete.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 6): Foundations - Prevalence Definition & Calculus -->
+      <section class="slide" id="slide-6">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Benchmark)</h4>
+          <p>Este é o caso que acompanha o deck inteiro. Pedir que a plateia guarde os quatro números: 18, 2, 180, 9.800. As duas taxas de linha parecem ótimas; o Ato 3 mostra o que a prevalência faz com elas.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations — Base Rate</span>
+          <h2>Prevalence (Base Rate) &amp; Population Structure</h2>
+          <div class="subtitle">The unconditioned probability of positive cases prior to classifier decisions.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card highlight">
+            <h4>Definition &amp; Population Calculus</h4>
+            $$\text{Prevalence } (\pi) = \frac{P}{\text{Total}} = \frac{\text{TP} + \text{FN}}{\text{TP} + \text{FP} + \text{TN} + \text{FN}}$$
+            <p style="margin-top: 0.5rem;">The natural baseline frequency of the positive condition in nature or production. It sets the prior $P(Y=1)$ before any features are observed.</p>
+            <div class="card accent-teal" style="margin-top: 0.6rem; padding: 0.6rem;">
+              $$\pi = \frac{20}{10{,}000} = 0.002 = 0.2\%$$
+              <p style="margin-top: 0.3rem; font-size: 0.95rem;">In our benchmark of $10{,}000$ accounts, exactly $20$ are genuinely compromised.</p>
+            </div>
+          </div>
+          <div class="card">
+            <h4>Model A on the Benchmark ($N = 10{,}000$)</h4>
+            <div style="overflow-x: auto; margin-top: 0.3rem;">
+              <table class="matrix-table" style="max-width: 440px; margin: 0 auto; font-size: 0.92rem;">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Pred Pos (Alert)</th>
+                    <th>Pred Neg (Clear)</th>
+                    <th><b>Real Marginals</b></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>Real Pos (Compromised)</b></td>
+                    <td class="cell-tp"><b>18</b> (TP)</td>
+                    <td class="cell-fn"><b>2</b> (FN)</td>
+                    <td style="color: var(--primary-teal); font-weight: 700;">$P = 20$</td>
+                  </tr>
+                  <tr>
+                    <td><b>Real Neg (Clean)</b></td>
+                    <td class="cell-fp"><b>180</b> (FP)</td>
+                    <td class="cell-tn"><b>9,800</b> (TN)</td>
+                    <td style="color: var(--text-muted); font-weight: 700;">$N = 9,980$</td>
+                  </tr>
+                  <tr>
+                    <td><b>Pred Marginals</b></td>
+                    <td style="color: var(--secondary-amber); font-weight: 700;">$PP = 198$</td>
+                    <td style="color: var(--text-muted); font-weight: 700;">$PN = 9,802$</td>
+                    <td style="font-weight: 800; color: #fff;">$N = 10,000$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.92rem; color: var(--text-muted); text-align: center;">
+              <div style="margin-bottom: 0.25rem;">$$\text{TPR (Recall)} = \frac{18}{20} = 90.0\%$$</div>
+              <div>$$\text{TNR (Specificity)} = \frac{9{,}800}{9{,}980} = 98.2\%$$</div>
+            </div>
+          </div>
+        </div>
+        <div class="card accent-amber" style="text-align: center;">
+          <p>Both row rates look exceptional ($90\%$ sensitivity and $98.2\%$ selectivity). Next, see what prevalence does to operational reality.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 24): Foundations - Two Families -->
+      <section class="slide" id="slide-24">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Duas famílias)</h4>
+          <p>Fecha o Ato 1 e antecipa os dois próximos: linha (Recall, Ato 2) e coluna (Precisão/FDR, Ato 3). F1 fica prometido para o Ato 4.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations</span>
+          <h2>Two Families of Questions</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div class="card accent-teal">
+            <h4>Row-based (truth-anchored)</h4>
+            <p>Start from what is ACTUALLY true, and ask how much of it the model caught. Recall lives here: "of all real positives, how many did we catch?"</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>Column-based (prediction-anchored)</h4>
+            <p>Start from what the model PREDICTED, and ask how trustworthy that prediction is. FDR (and Precision) live here: "of everything we flagged, how much was right?"</p>
+          </div>
+        </div>
+        <div class="card highlight">
+          <p>F1 is the metric that refuses to let you pick only one family - it forces both to be good at once. Let us go through each in depth.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ATO 2: COBERTURA (LIDERANÇA)
+           ================================================================ -->
+
+      <!-- NEW: Act 2 Divider (replaces original 10) -->
+      <section class="slide" id="act-2">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 2)</h4>
+          <p>Quem pergunta é a liderança: "pegamos os invasores?". É uma pergunta sobre a realidade, então se lê a matriz pela linha dos positivos reais.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: var(--primary-teal); font-family: var(--font-heading); margin-bottom: 0.5rem;">02</div>
+          <div class="sprint-badge badge-practice" style="margin-bottom: 1rem;">Act 2 · Coverage</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">"Did We Catch the Attackers?"</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">Recall: how much did we catch?</p>
+          <div class="act-asker">Asked by leadership</div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 8): Overview Tree - Reality Axis -->
+      <section class="slide" id="slide-8">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Radial Compass — Reality Axis</span>
+          <h2>Row Marginals (Reality Axis)</h2>
+          <div class="subtitle">Focusing on what is truly positive vs truly negative in the world.</div>
+        </div>
+        <div class="card" style="padding: 0.8rem; margin-bottom: 0.6rem;">
+<svg width="100%" height="375" viewBox="0 0 960 375" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0.2rem auto; max-width: 960px; font-family: var(--font-body, 'Inter', sans-serif);">
+  <defs>
+    <filter id="glow-teal" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="rgba(14, 165, 233, 0.55)"/></filter>
+    <filter id="glow-rose" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="rgba(244, 63, 94, 0.55)"/></filter>
+    <filter id="glow-teal-sm" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="rgba(14, 165, 233, 0.4)"/></filter>
+  </defs>
+
+  <!-- BACKGROUND CONCENTRIC RADIAL RINGS (GRID) -->
+  <circle cx="480" cy="188" r="95" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-dasharray="3,3" />
+  <circle cx="480" cy="188" r="185" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-dasharray="4,4" />
+
+  <!-- RADIAL AXIS GUIDELINES -->
+  <line x1="480" y1="40" x2="480" y2="335" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1.2" />
+  <line x1="160" y1="188" x2="800" y2="188" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1.2" />
+
+  <!-- CENTER HUB: RING 0 -->
+  <g filter="url(#glow-teal-sm)">
+    <rect x="375" y="156" width="210" height="64" rx="32" fill="var(--bg-card-highlight, rgba(15, 23, 42, 0.95))" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2" />
+    <text x="480" y="180" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">⭘ Ring 0: Fundamental Counts</text>
+    <text x="480" y="197" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">P, N, P&apos;, N&apos;, Total, Prev</text>
+    <text x="480" y="210" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Confusion Matrix Core</text>
+  </g>
+
+  <!-- NORTH SECTOR: ROW 1 (ACTUAL POSITIVES) -->
+  <g opacity="1" filter="url(#glow-teal)">
+    <line x1="480" y1="156" x2="480" y2="94" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2.4" />
+    <rect x="310" y="36" width="340" height="58" rx="9" fill="rgba(14, 165, 233, 0.18)" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2.4" />
+    <text x="480" y="56" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">▲ North: TPR (Recall / Sens.) &amp; FNR (Miss Rate)</text>
+    <text x="480" y="74" fill="var(--primary-teal, #0ea5e9)" font-size="11" font-weight="600" text-anchor="middle">Row 1: TP / (TP + FN)  vs  FN / (TP + FN)  |  &Sigma; = 100%</text>
+    <text x="480" y="87" fill="var(--text-muted, #94a3b8)" font-size="9" text-anchor="middle">Positive Reality Partition: Real Problems Caught vs Missed</text>
+  </g>
+
+  <!-- SOUTH SECTOR: ROW 2 (ACTUAL NEGATIVES) -->
+  <g opacity="1" filter="url(#glow-teal)">
+    <line x1="480" y1="220" x2="480" y2="280" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2.4" />
+    <rect x="310" y="280" width="340" height="58" rx="9" fill="rgba(14, 165, 233, 0.18)" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2.4" />
+    <text x="480" y="300" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">▼ South: TNR (Specificity) &amp; FPR (Fall-out)</text>
+    <text x="480" y="318" fill="var(--primary-teal, #0ea5e9)" font-size="11" font-weight="600" text-anchor="middle">Row 2: TN / (TN + FP)  vs  FP / (TN + FP)  |  &Sigma; = 100%</text>
+    <text x="480" y="331" fill="var(--text-muted, #94a3b8)" font-size="9" text-anchor="middle">Negative Reality Partition: Correct Rejection vs False Alarm</text>
+  </g>
+
+  <!-- EAST SECTOR: COL 1 (PREDICTED POSITIVES) -->
+  <g opacity="0.38" >
+    <line x1="585" y1="188" x2="635" y2="188" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <rect x="635" y="158" width="305" height="60" rx="9" fill="var(--bg-card, rgba(30, 41, 59, 0.65))" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <text x="787" y="178" fill="var(--text-muted, #94a3b8)" font-size="12.5" font-weight="800" text-anchor="middle">► East: PPV (Precision) &amp; FDR</text>
+    <text x="787" y="196" fill="var(--text-muted, #94a3b8)" font-size="10.5" font-weight="600" text-anchor="middle">Col 1: TP/(TP+FP) vs FP/(TP+FP) | &Sigma; = 100%</text>
+    <text x="787" y="209" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Positive Decision: Trustworthy Alert vs Noise</text>
+  </g>
+
+  <!-- WEST SECTOR: COL 2 (PREDICTED NEGATIVES) -->
+  <g opacity="0.38" >
+    <line x1="375" y1="188" x2="325" y2="188" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <rect x="20" y="158" width="305" height="60" rx="9" fill="var(--bg-card, rgba(30, 41, 59, 0.65))" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <text x="172" y="178" fill="var(--text-muted, #94a3b8)" font-size="12.5" font-weight="800" text-anchor="middle">◄ West: NPV &amp; FOR (False Omission)</text>
+    <text x="172" y="196" fill="var(--text-muted, #94a3b8)" font-size="10.5" font-weight="600" text-anchor="middle">Col 2: TN/(TN+FN) vs FN/(TN+FN) | &Sigma; = 100%</text>
+    <text x="172" y="209" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Negative Decision: Clean Pass vs Hidden Risk</text>
+  </g>
+</svg>
+</div>
+        <p style="color: var(--text-muted); text-align: center;">Entering the Reality Axis: how well the classifier covers real events vs misses them.</p>
+      </section>
+
+      <!-- SLIDE (original 9): Foundations - Row Marginals (Truth Axis) -->
+      <section class="slide" id="slide-9">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations — Row Rates</span>
+          <h2>The Two Direct Rates for Every Real Class</h2>
+          <div class="subtitle">Every row in the confusion matrix partitions reality into caught vs missed. Each row sums to exactly 1.0 (100%).</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-teal">
+            <h4>Row 1: Actual Positives ($P$)</h4>
+            <p><b>TPR (Recall / Sensitivity):</b> $$\text{TPR} = \frac{\text{TP}}{\text{TP} + \text{FN}}$$ Fraction of real problems caught.</p>
+            <p style="margin-top: 0.6rem;"><b>FNR (Miss Rate):</b> $$\text{FNR} = \frac{\text{FN}}{\text{TP} + \text{FN}} = 1 - \text{TPR}$$ Fraction of real problems missed.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h4>Row 2: Actual Negatives ($N$)</h4>
+            <p><b>TNR (Specificity / Selectivity):</b> $$\text{TNR} = \frac{\text{TN}}{\text{TN} + \text{FP}}$$ Fraction of clean cases left alone.</p>
+            <p style="margin-top: 0.6rem;"><b>FPR (Fall-out / False Alarm Rate):</b> $$\text{FPR} = \frac{\text{FP}}{\text{TN} + \text{FP}} = 1 - \text{TNR}$$ Fraction of clean cases falsely flagged.</p>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); text-align: center;">Notice the dualities: $\text{TPR} + \text{FNR} = 1$ and $\text{TNR} + \text{FPR} = 1$. They are exact row-wise complements.</p>
+      </section>
+
+      <!-- SLIDE (original 11): Recall - The Question -->
+      <section class="slide" id="slide-11">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Recall - The Question</span>
+          <h2>Coverage of the Positive Class</h2>
+          <div class="subtitle">Recall answers: "Of everything that was truly positive, what fraction did the model actually flag?" It only looks at the ACTUAL POSITIVE row of the confusion matrix.</div>
+        </div>
+        <div class="card highlight" style="text-align: center; margin-bottom: 1rem; color: var(--primary-teal); font-size: 1.25rem;">
+          $$\text{Recall} = \text{TPR} = \text{Sensitivity} = \frac{\text{TP}}{\text{TP} + \text{FN}}$$
+        </div>
+        <div class="card">
+          <ul>
+            <li>It says nothing about false positives - a model can have perfect recall by flagging everything as positive.</li>
+            <li>High recall = few real problems slip through undetected.</li>
+            <li>Also called True Positive Rate (TPR) or Sensitivity in medical/diagnostic contexts.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 12): Recall - Analogy -->
+      <section class="slide" id="slide-12">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Recall - Analogy</span>
+          <h2>The Security Operations Center Story</h2>
+          <div class="subtitle">There are 10,000 user accounts today. 20 of them are truly compromised. Model A flags some accounts for an analyst to review.</div>
+        </div>
+        <div class="card accent-teal" style="margin-bottom: 1rem;">
+          <p style="font-size: 1.1rem;">Recall is like asking: <i>"Of the 20 compromised accounts, how many actually made it onto the analyst radar?"</i></p>
+        </div>
+        <div class="card">
+          <p>A high recall means real compromises rarely slip through unnoticed. A low recall means dangerous accounts stay invisible - the model created a "gap".</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 13): Recall - Worked Example -->
+      <section class="slide" id="slide-13">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Recall - Worked Example</span>
+          <h2>Same Model, Two Thresholds</h2>
+          <div class="subtitle">Model A on the 10,000-account benchmark. Raising the alert threshold to silence false alarms quietly opens gaps.</div>
+        </div>
+        <div class="card" style="display: flex; justify-content: center; align-items: center; padding: 1rem;">
+          <svg width="380" height="230" viewBox="0 0 380 230"><line x1="30" y1="190" x2="350" y2="190" stroke="#334155" stroke-width="2"></line><rect x="70" y="46" width="100" height="144" fill="#38bdf8" opacity="0.85" rx="4"></rect><text x="120" y="36" fill="#e2e8f0" font-size="16" text-anchor="middle" font-weight="700">0.90</text><text x="120" y="210" fill="#94a3b8" font-size="13" text-anchor="middle">Default threshold</text><text x="120" y="226" fill="#64748b" font-size="11" text-anchor="middle">TP=18 FN=2 FP=180</text><rect x="210" y="150" width="100" height="40" fill="#0ea5e9" opacity="0.85" rx="4"></rect><text x="260" y="140" fill="#e2e8f0" font-size="16" text-anchor="middle" font-weight="700">0.25</text><text x="260" y="210" fill="#94a3b8" font-size="13" text-anchor="middle">Strict threshold</text><text x="260" y="226" fill="#64748b" font-size="11" text-anchor="middle">TP=5 FN=15 FP=1</text></svg>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">The strict threshold cut false alarms from 180 to 1, but recall fell from 0.90 to 0.25: 15 of the 20 compromised accounts now slip through undetected.</p>
+      </section>
+
+      <!-- SLIDE (original 14): Recall - Siblings -->
+      <section class="slide" id="slide-14">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Recall - Siblings</span>
+          <h2>Recall vs. Specificity vs. Precision</h2>
+        </div>
+        <table class="matrix-table" style="max-width: 960px; margin: 1rem auto; font-size: 1.05rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Metric</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Anchored on</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Question it answers</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Pick it when...</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.85rem 1rem;"><b style="color: var(--primary-teal);">Recall</b></td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Actual positive row</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Of real positives, how many did we catch?</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Missing a real positive is the costly mistake</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.85rem 1rem;"><b>Specificity</b></td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Actual negative row</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Of real negatives, how many did we correctly leave alone?</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Bothering clean cases is the costly mistake</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.85rem 1rem;"><b>Precision</b></td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Predicted positive column</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">Of everything flagged, how much was right?</td>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;">You care about trusting an alert once raised</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.85rem; text-align: center; max-width: 950px; margin-left: auto; margin-right: auto;">Recall and Specificity are mirror images across the two rows. Precision flips the axis entirely to the prediction column - that is why a model can improve one while the other gets worse.</p>
+      </section>
+
+      <!-- NEW: Act 2 close, back to the benchmark -->
+      <section class="slide" id="act-2-close">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Volta ao benchmark)</h4>
+          <p>Fechar o Ato 2 no caso principal: a liderança fica satisfeita com 90%. Deixar a tensão no ar: o Recall não enxerga os 180 alertas falsos. Passar a palavra ao analista.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Back to the Benchmark</span>
+          <h2>Leadership Is Satisfied</h2>
+          <div class="subtitle">Model A on the 10,000-account benchmark, read along the actual-positive row.</div>
+        </div>
+        <div class="card accent-teal" style="text-align: center; margin-bottom: 1rem;">
+          $$\text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}} = \frac{18}{18 + 2} = 90\%$$
+          <p style="margin-top: 0.4rem;">Only 2 of the 20 compromised accounts slipped through. If coverage were the only question, Model A would be a clear success.</p>
+        </div>
+        <div class="card highlight">
+          <p>But Recall lives in the actual-positive row. It cannot see the 180 alerts raised on clean accounts. To see them, the analyst reads the matrix by column.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ATO 3: CONFIANÇA (ANALISTA)
+           ================================================================ -->
+
+      <!-- NEW: Act 3 Divider (replaces original 17) -->
+      <section class="slide" id="act-3">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 3)</h4>
+          <p>Quem pergunta agora é o analista, que vive na fila de alertas. É uma pergunta sobre as decisões do modelo, então se lê a matriz pela coluna. Este ato termina no clímax do deck: a falácia da taxa-base.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: #f43f5e; font-family: var(--font-heading); margin-bottom: 0.5rem;">03</div>
+          <div class="sprint-badge badge-demo" style="margin-bottom: 1rem;">Act 3 · Trust</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">"Can I Trust the Alert Queue?"</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">Precision and False Discovery Rate</p>
+          <div class="act-asker">Asked by the analyst</div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 15): Overview Tree - Prediction Axis -->
+      <section class="slide" id="slide-15">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Radial Compass — Prediction Axis</span>
+          <h2>Column Marginals (Prediction Axis)</h2>
+          <div class="subtitle">Focusing on the trustworthiness of alerts and clearances produced by the model.</div>
+        </div>
+        <div class="card" style="padding: 0.8rem; margin-bottom: 0.6rem;">
+<svg width="100%" height="375" viewBox="0 0 960 375" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0.2rem auto; max-width: 960px; font-family: var(--font-body, 'Inter', sans-serif);">
+  <defs>
+    <filter id="glow-teal" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="rgba(14, 165, 233, 0.55)"/></filter>
+    <filter id="glow-rose" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="rgba(244, 63, 94, 0.55)"/></filter>
+    <filter id="glow-teal-sm" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="rgba(14, 165, 233, 0.4)"/></filter>
+  </defs>
+
+  <!-- BACKGROUND CONCENTRIC RADIAL RINGS (GRID) -->
+  <circle cx="480" cy="188" r="95" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-dasharray="3,3" />
+  <circle cx="480" cy="188" r="185" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" stroke-dasharray="4,4" />
+
+  <!-- RADIAL AXIS GUIDELINES -->
+  <line x1="480" y1="40" x2="480" y2="335" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1.2" />
+  <line x1="160" y1="188" x2="800" y2="188" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1.2" />
+
+  <!-- CENTER HUB: RING 0 -->
+  <g filter="url(#glow-teal-sm)">
+    <rect x="375" y="156" width="210" height="64" rx="32" fill="var(--bg-card-highlight, rgba(15, 23, 42, 0.95))" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2" />
+    <text x="480" y="180" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">⭘ Ring 0: Fundamental Counts</text>
+    <text x="480" y="197" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">P, N, P&apos;, N&apos;, Total, Prev</text>
+    <text x="480" y="210" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Confusion Matrix Core</text>
+  </g>
+
+  <!-- NORTH SECTOR: ROW 1 (ACTUAL POSITIVES) -->
+  <g opacity="0.38" >
+    <line x1="480" y1="156" x2="480" y2="94" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <rect x="310" y="36" width="340" height="58" rx="9" fill="var(--bg-card, rgba(30, 41, 59, 0.65))" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <text x="480" y="56" fill="var(--text-muted, #94a3b8)" font-size="13" font-weight="800" text-anchor="middle">▲ North: TPR (Recall / Sens.) &amp; FNR (Miss Rate)</text>
+    <text x="480" y="74" fill="var(--text-muted, #94a3b8)" font-size="11" font-weight="600" text-anchor="middle">Row 1: TP / (TP + FN)  vs  FN / (TP + FN)  |  &Sigma; = 100%</text>
+    <text x="480" y="87" fill="var(--text-muted, #94a3b8)" font-size="9" text-anchor="middle">Positive Reality Partition: Real Problems Caught vs Missed</text>
+  </g>
+
+  <!-- SOUTH SECTOR: ROW 2 (ACTUAL NEGATIVES) -->
+  <g opacity="0.38" >
+    <line x1="480" y1="220" x2="480" y2="280" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <rect x="310" y="280" width="340" height="58" rx="9" fill="var(--bg-card, rgba(30, 41, 59, 0.65))" stroke="var(--border-subtle, rgba(255, 255, 255, 0.12))" stroke-width="1.5" />
+    <text x="480" y="300" fill="var(--text-muted, #94a3b8)" font-size="13" font-weight="800" text-anchor="middle">▼ South: TNR (Specificity) &amp; FPR (Fall-out)</text>
+    <text x="480" y="318" fill="var(--text-muted, #94a3b8)" font-size="11" font-weight="600" text-anchor="middle">Row 2: TN / (TN + FP)  vs  FP / (TN + FP)  |  &Sigma; = 100%</text>
+    <text x="480" y="331" fill="var(--text-muted, #94a3b8)" font-size="9" text-anchor="middle">Negative Reality Partition: Correct Rejection vs False Alarm</text>
+  </g>
+
+  <!-- EAST SECTOR: COL 1 (PREDICTED POSITIVES) -->
+  <g opacity="1" filter="url(#glow-rose)">
+    <line x1="585" y1="188" x2="635" y2="188" stroke="#f43f5e" stroke-width="2.4" />
+    <rect x="635" y="158" width="305" height="60" rx="9" fill="rgba(244, 63, 94, 0.18)" stroke="#f43f5e" stroke-width="2.4" />
+    <text x="787" y="178" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">► East: PPV (Precision) &amp; FDR</text>
+    <text x="787" y="196" fill="#f43f5e" font-size="10.5" font-weight="600" text-anchor="middle">Col 1: TP/(TP+FP) vs FP/(TP+FP) | &Sigma; = 100%</text>
+    <text x="787" y="209" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Positive Decision: Trustworthy Alert vs Noise</text>
+  </g>
+
+  <!-- WEST SECTOR: COL 2 (PREDICTED NEGATIVES) -->
+  <g opacity="1" filter="url(#glow-rose)">
+    <line x1="375" y1="188" x2="325" y2="188" stroke="#f43f5e" stroke-width="2.4" />
+    <rect x="20" y="158" width="305" height="60" rx="9" fill="rgba(244, 63, 94, 0.18)" stroke="#f43f5e" stroke-width="2.4" />
+    <text x="172" y="178" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">◄ West: NPV &amp; FOR (False Omission)</text>
+    <text x="172" y="196" fill="#f43f5e" font-size="10.5" font-weight="600" text-anchor="middle">Col 2: TN/(TN+FN) vs FN/(TN+FN) | &Sigma; = 100%</text>
+    <text x="172" y="209" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Negative Decision: Clean Pass vs Hidden Risk</text>
+  </g>
+</svg>
+</div>
+        <p style="color: var(--text-muted); text-align: center;">Entering the Prediction Axis: when the model takes an action, can you trust it?</p>
+      </section>
+
+      <!-- SLIDE (original 16): Foundations - Column Marginals (Prediction Axis) -->
+      <section class="slide" id="slide-16">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations — Column Rates</span>
+          <h2>The Trustworthiness of Every Model Decision</h2>
+          <div class="subtitle">Every column partitions the model's decisions into correct flags vs mistakes. Each column sums to exactly 1.0 (100%).</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-rose">
+            <h4>Column 1: Model Said "Positive" ($P'$)</h4>
+            <p><b>PPV (Precision):</b> $$\text{PPV} = \frac{\text{TP}}{\text{TP} + \text{FP}}$$ When an alert rings, how likely is it real?</p>
+            <p style="margin-top: 0.6rem;"><b>FDR (False Discovery Rate):</b> $$\text{FDR} = \frac{\text{FP}}{\text{TP} + \text{FP}} = 1 - \text{PPV}$$ Fraction of raised alerts that are false alarms.</p>
+          </div>
+          <div class="card accent-purple">
+            <h4>Column 2: Model Said "Negative" ($N'$)</h4>
+            <p><b>NPV (Negative Predictive Value):</b> $$\text{NPV} = \frac{\text{TN}}{\text{TN} + \text{FN}}$$ When given a clean pass, how safe is it?</p>
+            <p style="margin-top: 0.6rem;"><b>FOR (False Omission Rate):</b> $$\text{FOR} = \frac{\text{FN}}{\text{TN} + \text{FN}} = 1 - \text{NPV}$$ Fraction of cleared cases that are actually dangerous.</p>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); text-align: center;">Column complements: $\text{PPV} + \text{FDR} = 1$ and $\text{NPV} + \text{FOR} = 1$. These determine operational trust.</p>
+      </section>
+
+      <!-- SLIDE (original 18): FDR - The Question -->
+      <section class="slide" id="slide-18">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">FDR - The Question</span>
+          <h2>Trustworthiness of Positive Predictions</h2>
+          <div class="subtitle">FDR answers: "Of everything the model predicted as positive, what fraction turned out to be wrong?" It lives in the PREDICTED POSITIVE column, the opposite anchor from Recall.</div>
+        </div>
+        <div class="card highlight" style="text-align: center; margin-bottom: 1rem; color: #f43f5e; font-size: 1.25rem;">
+          $$\text{FDR} = \frac{\text{FP}}{\text{TP} + \text{FP}} = 1 - \text{Precision}$$
+        </div>
+        <div class="card">
+          <ul>
+            <li>Recall asks "did we miss anything" (row question). FDR asks "can we trust an alert" (column question).</li>
+            <li>A low FDR means analysts can trust an alert when they see one.</li>
+            <li>A high FDR means the system cries wolf - analysts waste time chasing false alarms.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 19): FDR - Analogy -->
+      <section class="slide" id="slide-19">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">FDR - Analogy</span>
+          <h2>The Analyst's Morning Queue</h2>
+          <div class="subtitle">Model A puts 198 accounts in the analyst's queue today. Every alert costs real triage time, and blocking a clean account locks out a real user.</div>
+        </div>
+        <div class="card accent-rose" style="margin-bottom: 1rem;">
+          <p style="font-size: 1.1rem;">FDR is literally: <i>"Of the 198 alerts in my queue, what percentage are false alarms?"</i></p>
+        </div>
+        <div class="card">
+          <p>If FDR is 50%, half of every analyst hour spent on this queue is wasted on noise. If FDR is 10%, nine out of ten alerts are worth investigating. Hold that thought: we will compute Model A's FDR at the end of this act.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 20): FDR - Worked Example -->
+      <section class="slide" id="slide-20">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">FDR - Worked Example</span>
+          <h2>Same Recall, Very Different Trust Level</h2>
+          <div class="subtitle">Model A against an improved Model A+ with better features. Both catch the same 18 of 20 compromised accounts (Recall 0.90), but A+ raises ten times fewer false alarms.</div>
+        </div>
+        <div class="card" style="display: flex; justify-content: center; align-items: center; padding: 1rem;">
+          <svg width="380" height="230" viewBox="0 0 380 230"><line x1="30" y1="190" x2="350" y2="190" stroke="#334155" stroke-width="2"></line><rect x="70" y="45" width="100" height="145" fill="#fb7185" opacity="0.85" rx="4"></rect><text x="120" y="35" fill="#e2e8f0" font-size="16" text-anchor="middle" font-weight="700">0.91</text><text x="120" y="210" fill="#94a3b8" font-size="13" text-anchor="middle">Model A</text><text x="120" y="226" fill="#64748b" font-size="11" text-anchor="middle">TP=18 FP=180</text><rect x="210" y="110" width="100" height="80" fill="#f43f5e" opacity="0.85" rx="4"></rect><text x="260" y="100" fill="#e2e8f0" font-size="16" text-anchor="middle" font-weight="700">0.50</text><text x="260" y="210" fill="#94a3b8" font-size="13" text-anchor="middle">Model A+</text><text x="260" y="226" fill="#64748b" font-size="11" text-anchor="middle">TP=18 FP=18</text></svg>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">FDR dropped from 0.91 to 0.50 while Recall did not move at all: Recall and FDR are independent axes of the same matrix. And with 0.2% prevalence, a tenfold cut in false alarms still leaves a coin flip.</p>
+      </section>
+
+      <!-- SLIDE (original 21): FDR - Siblings -->
+      <section class="slide" id="slide-21">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">FDR - Siblings</span>
+          <h2>FDR vs. Precision</h2>
+          <div class="subtitle">These two are exact complements of each other - same information, different framing.</div>
+        </div>
+        <table class="matrix-table" style="max-width: 820px; margin: 1.2rem auto; font-size: 1.08rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.1rem; padding: 0.9rem 1.2rem;">Metric</th>
+              <th style="font-size: 1.1rem; padding: 0.9rem 1.2rem;">Frames alerts as</th>
+              <th style="font-size: 1.1rem; padding: 0.9rem 1.2rem;">Typical phrasing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;"><b>Precision</b></td>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;">Percentage of alerts that are correct</td>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;">"90% of our alerts are real"</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;"><b style="color: #f43f5e;">FDR</b></td>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;">Percentage of alerts that are wrong</td>
+              <td style="font-size: 1.05rem; padding: 0.95rem 1.2rem;">"Our false discovery rate is 10%"</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.85rem; text-align: center; max-width: 850px; margin-left: auto; margin-right: auto;">Security and multiple-testing literature often prefer FDR language because it directly expresses a false-alarm budget, e.g. "keep FDR under 10%" - the same statement as "keep precision above 90%," just framed around the failure mode instead of the success mode.</p>
+      </section>
+
+      <!-- SLIDE (original 7): Foundations - Prevalence Interpretation & Impact (CLIMAX) -->
+      <section class="slide" id="slide-7">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Clímax)</h4>
+          <p>Este é o golpe do deck. Recall de 90% e especificidade de 98% (Ato 1 e 2), e mesmo assim 10 de cada 11 alertas na fila do analista são falsos. O card da direita responde ao gancho de abertura: os 99,80% do modelo que nunca alerta.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Back to the Benchmark</span>
+          <h2>Why Prevalence Dominates Model Performance</h2>
+          <div class="subtitle">The Base Rate Fallacy: how rare events distort precision and trigger alert fatigue.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-rose">
+            <h4>The 10-to-1 False Alarm Explosion</h4>
+            $$\text{Precision (PPV)} = \frac{\text{TP}}{\text{TP} + \text{FP}} = \frac{18}{18 + 180} = \frac{18}{198} \approx 9.09\%$$
+            <p style="margin-top: 0.4rem;">Even with a tiny $1.8\%$ False Positive Rate, it hits $9{,}980$ negatives $\implies 180$ false alarms. The $90\%$ Recall hits only $20$ positives $\implies 18$ true alerts.</p>
+            <p style="margin-top: 0.3rem; color: var(--accent-rose); font-weight: 700;">Result: Over $90\%$ of generated alerts are false alarms.</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>The 98.18% Accuracy Paradox</h4>
+            $$\text{Accuracy} = \frac{\text{TP} + \text{TN}}{\text{Total}} = \frac{18 + 9{,}800}{10{,}000} = 98.18\%$$
+            <p style="margin-top: 0.4rem;">A dummy model that blindly classifies all accounts as negative achieves $99.80\%$ accuracy without detecting a single compromised user.</p>
+            <p style="margin-top: 0.3rem; color: var(--secondary-amber); font-weight: 700;">Accuracy is completely dominated by majority-class TNs.</p>
+          </div>
+        </div>
+        <div class="card highlight">
+          <h4>Three Production Takeaways for Practitioners</h4>
+          <ul>
+            <li><b>Bayesian Connection:</b> $\text{PPV} = \frac{\text{TPR} \cdot \pi}{\text{TPR} \cdot \pi + \text{FPR} \cdot (1 - \pi)}$. When $\pi \to 0$, $\text{PPV} \approx \text{TPR} \cdot \pi / \text{FPR}$: better Recall helps only in proportion, while a tiny $\pi$ over FPR drags Precision down.</li>
+            <li><b>Prevalence Drift:</b> A model tuned on balanced training data ($50\%$ compromised) can collapse in production when real prevalence is $0.2\%$; how far depends on its FPR.</li>
+            <li><b>Evaluation Mandate:</b> Never report Precision, $F_1$, or Accuracy without explicitly stating the operational Prevalence.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ATO 4: UM NÚMERO SÓ (GESTÃO)
+           ================================================================ -->
+
+      <!-- NEW: Act 4 Divider (replaces original 25) -->
+      <section class="slide" id="act-4">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 4)</h4>
+          <p>O gestor ouviu a liderança (90% de cobertura) e o analista (91% de ruído) e precisa de um KPI só. Este ato mostra as métricas que combinam os dois eixos e termina com as quatro "notas únicas" discordando sobre o mesmo modelo.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: var(--secondary-amber); font-family: var(--font-heading); margin-bottom: 0.5rem;">04</div>
+          <div class="sprint-badge badge-lec" style="margin-bottom: 1rem;">Act 4 · One Number</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">"Which Single KPI Do I Report?"</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">Accuracy, F1, MCC: balancing the tradeoff</p>
+          <div class="act-asker">Asked by the SOC manager</div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 22): Overview Tree - Global Axis -->
+      <section class="slide" id="slide-22">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Radial Compass — Global &amp; Dual-Axis</span>
+          <h2>Global Marginals (Diagonal Rates)</h2>
+          <div class="subtitle">Combining both axes across the total population.</div>
+        </div>
+        <div class="card" style="padding: 0.8rem; margin-bottom: 0.6rem;">
+<svg width="100%" height="385" viewBox="0 0 960 385" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0.2rem auto; max-width: 960px; font-family: var(--font-body, 'Inter', sans-serif);">
+  <defs>
+    <filter id="glow-amber-lg" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="rgba(245, 158, 11, 0.6)"/></filter>
+    <filter id="glow-teal-sm" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="rgba(14, 165, 233, 0.4)"/></filter>
+  </defs>
+
+  <!-- BACKGROUND CONCENTRIC RADIAL RINGS (GRID) -->
+  <circle cx="480" cy="188" r="80" fill="none" stroke="rgba(14, 165, 233, 0.25)" stroke-width="1.5" stroke-dasharray="3,3" />
+  <circle cx="480" cy="188" r="175" fill="none" stroke="rgba(245, 158, 11, 0.2)" stroke-width="1.5" stroke-dasharray="4,4" />
+  <circle cx="480" cy="188" r="280" fill="none" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1.2" stroke-dasharray="5,5" />
+
+  <!-- SYMMETRIC RADIAL CONNECTING RAYS -->
+  <path d="M 400,160 C 330,135 270,115 177,114" fill="none" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.2" />
+  <path d="M 560,160 C 630,135 690,115 782,114" fill="none" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.2" />
+  <path d="M 400,216 C 330,240 270,260 177,248" fill="none" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.2" />
+  <path d="M 560,216 C 630,240 690,260 782,248" fill="none" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.2" />
+
+  <!-- UNIFIED CENTRAL HUB -->
+  <g filter="url(#glow-teal-sm)">
+    <rect x="365" y="156" width="230" height="64" rx="32" fill="var(--bg-card-highlight, rgba(15, 23, 42, 0.95))" stroke="var(--primary-teal, #0ea5e9)" stroke-width="2.2" />
+    <text x="480" y="180" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">⭘ Core: Rings 0 &amp; 1 (Collapsed)</text>
+    <text x="480" y="198" fill="var(--primary-teal, #0ea5e9)" font-size="10.5" font-weight="600" text-anchor="middle">Matrix Counts &amp; 1D Marginal Rates</text>
+    <text x="480" y="210" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Rows &amp; Columns Baseline</text>
+  </g>
+
+  <!-- NORTH-WEST: DIAGNOSTIC RATIOS & ODDS -->
+  <g filter="url(#glow-amber-lg)">
+    <rect x="20" y="32" width="315" height="82" rx="10" fill="rgba(245, 158, 11, 0.16)" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.4" />
+    <text x="177" y="54" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">◆ Likelihood Ratios &amp; DOR</text>
+    <text x="177" y="73" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">LR⁺ = TPR / FPR   |   LR⁻ = FNR / TNR</text>
+    <text x="177" y="91" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Diagnostic Odds Ratio: DOR = (TP&middot;TN)/(FP&middot;FN)</text>
+    <text x="177" y="104" fill="var(--primary-teal, #0ea5e9)" font-size="9" text-anchor="middle">Prevalence-Independent Diagnostic Power</text>
+  </g>
+
+  <!-- NORTH-EAST: POSITIVE RECOMBINATIONS -->
+  <g filter="url(#glow-amber-lg)">
+    <rect x="625" y="32" width="315" height="82" rx="10" fill="rgba(245, 158, 11, 0.16)" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.4" />
+    <text x="782" y="54" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">★ F₁ Score, F&beta; &amp; Fowlkes-Mallows</text>
+    <text x="782" y="73" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">F₁ = 2&middot;(PPV&middot;TPR)/(PPV + TPR)  |  FM = &radic;(PPV&middot;TPR)</text>
+    <text x="782" y="91" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Threat Score / CSI (Jaccard) = TP / (TP + FP + FN)</text>
+    <text x="782" y="104" fill="var(--primary-teal, #0ea5e9)" font-size="9" text-anchor="middle">Harmonic &amp; Geometric Balance (Precision &times; Recall)</text>
+  </g>
+
+  <!-- SOUTH-WEST: COVARIANCE & INFORMEDNESS -->
+  <g filter="url(#glow-amber-lg)">
+    <rect x="20" y="248" width="315" height="82" rx="10" fill="rgba(245, 158, 11, 0.16)" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.4" />
+    <text x="177" y="270" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">✦ Matthews Correlation (MCC) &amp; Kappa</text>
+    <text x="177" y="289" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">Full Joint Distribution Pearson &phi; (&minus;1.0 to +1.0)</text>
+    <text x="177" y="307" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Youden&apos;s J = TPR + TNR &minus; 1  |  Markedness = PPV + NPV &minus; 1</text>
+    <text x="177" y="320" fill="var(--primary-teal, #0ea5e9)" font-size="9" text-anchor="middle">Chance-Adjusted True Correlation Across All 4 Cells</text>
+  </g>
+
+  <!-- SOUTH-EAST: GLOBAL POPULATION & BALANCED ACCURACY -->
+  <g filter="url(#glow-amber-lg)">
+    <rect x="625" y="248" width="315" height="82" rx="10" fill="rgba(245, 158, 11, 0.16)" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.4" />
+    <text x="782" y="270" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">● Accuracy (ACC) &amp; Balanced Acc (BA)</text>
+    <text x="782" y="289" fill="var(--secondary-amber, #f59e0b)" font-size="11" font-weight="600" text-anchor="middle">ACC = (TP + TN)/Total   |   Error Rate = 1 &minus; ACC</text>
+    <text x="782" y="307" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Balanced Accuracy (BA / UAR) = (TPR + TNR) / 2</text>
+    <text x="782" y="320" fill="var(--primary-teal, #0ea5e9)" font-size="9" text-anchor="middle">G-Mean = &radic;(TPR &times; TNR)  |  Prevalence Threshold</text>
+  </g>
+
+  <!-- RING 3: OUTER ORBITS -->
+  <g opacity="0.85">
+    <rect x="300" y="8" width="360" height="22" rx="11" fill="var(--bg-card, rgba(15, 23, 42, 0.8))" stroke="#10b981" stroke-width="1.2" stroke-dasharray="3,3" />
+    <text x="480" y="23" fill="#10b981" font-size="10.5" font-weight="600" text-anchor="middle">Outer Orbit (r₃): ROC AUC (TPR vs FPR) &amp; PR AUC (Precision vs Recall)</text>
+
+    <rect x="300" y="352" width="360" height="22" rx="11" fill="var(--bg-card, rgba(15, 23, 42, 0.8))" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="3,3" />
+    <text x="480" y="367" fill="#a78bfa" font-size="10.5" font-weight="600" text-anchor="middle">Outer Orbit (r₃): Multiclass Space (Micro, Macro, Weighted, Multi-MCC)</text>
+  </g>
+</svg>
+</div>
+        <p style="color: var(--text-muted); text-align: center;">This act covers Accuracy, Balanced Accuracy, F1 and MCC. The other syntheses on the map (likelihood ratios, DOR, Kappa, Youden's J) are left for further study.</p>
+      </section>
+
+      <!-- SLIDE (original 23): Foundations - Global Marginals -->
+      <section class="slide" id="slide-23">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Foundations — Global Rates</span>
+          <h2>The Diagonal Sums Across the Entire Population</h2>
+          <div class="subtitle">Combining both rows and columns to assess overall correct vs incorrect classifications.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card highlight">
+            <h4>Accuracy (ACC) — Main Diagonal</h4>
+            $$\text{ACC} = \frac{\text{TP} + \text{TN}}{\text{Total}} = \frac{\text{TP} + \text{TN}}{\text{TP} + \text{FP} + \text{TN} + \text{FN}}$$
+            <p style="margin-top: 0.4rem;">Fraction of all instances correctly classified. Deceptive when prevalence is skewed.</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>Error Rate (ERR) — Off Diagonal</h4>
+            $$\text{ERR} = \frac{\text{FP} + \text{FN}}{\text{Total}} = 1 - \text{ACC}$$
+            <p style="margin-top: 0.4rem;">Misclassification rate across all samples: the sum of false alarms and misses.</p>
+          </div>
+        </div>
+        <div class="card accent-teal">
+          <p><b>Prevalence Threshold:</b> $$\text{PT} = \frac{\sqrt{\text{TPR} \times \text{FPR}} - \text{FPR}}{\text{TPR} - \text{FPR}}$$ Below this prevalence, Precision falls off steeply as positives get rarer (Model A: $\text{PT} \approx 12.4\%$). It is not where false alarms outnumber true hits: that happens below $\pi = \frac{\text{FPR}}{\text{TPR} + \text{FPR}} \approx 1.96\%$.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 26): F1 - The Question -->
+      <section class="slide" id="slide-26">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">F1 - The Question</span>
+          <h2>One Number That Punishes Lopsided Models</h2>
+          <div class="subtitle">F1 answers: "If I want one score reflecting both how noisy my alerts are AND how many events I miss, how good is this classifier?" It is the harmonic mean of Precision and Recall.</div>
+        </div>
+        <div class="card highlight" style="text-align: center; margin-bottom: 1rem; color: var(--secondary-amber); font-size: 1.25rem;">
+          $$F_1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}$$
+        </div>
+        <div class="card">
+          <ul>
+            <li>The harmonic mean punishes imbalance harder than a plain average would.</li>
+            <li>A model that is great on one side (Precision or Recall) and terrible on the other still scores poorly on F1.</li>
+            <li>F1 ignores True Negatives entirely - it only cares about the positive class.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 27): F1 - Analogy -->
+      <section class="slide" id="slide-27">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">F1 - Analogy</span>
+          <h2>The SOC Manager’s Single KPI</h2>
+          <div class="subtitle">Analysts complain when they get too many bogus alerts (low Precision). Leadership complains when incidents slip through undetected (low Recall). The manager wants one number.</div>
+        </div>
+        <div class="card accent-purple">
+          <p style="font-size: 1.1rem;">F1 is a "joint pain index": crank the rule to be super sensitive and F1 reflects the noise problem; crank it to be super conservative and F1 reflects the gap problem.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 28): F1 - Worked Example -->
+      <section class="slide" id="slide-28">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">F1 - Worked Example</span>
+          <h2>F1 Punishes Both Extremes</h2>
+          <div class="subtitle">Model A at three thresholds on the benchmark. Loose catches almost everything in a flood of noise; strict is precise but blind. F1 peaks in between.</div>
+        </div>
+        <div class="card" style="display: flex; justify-content: center; align-items: center; padding: 1rem;">
+          <svg width="560" height="250" viewBox="0 0 560 250"><line x1="20" y1="200" x2="540" y2="200" stroke="#334155" stroke-width="2"></line><rect x="40" y="187.3" width="40" height="12.7" fill="#a78bfa" opacity="0.9" rx="3"></rect><text x="60" y="180" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.09</text><rect x="90" y="74" width="40" height="126" fill="#38bdf8" opacity="0.9" rx="3"></rect><text x="110" y="66" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.90</text><rect x="140" y="177" width="40" height="23" fill="#fbbf24" opacity="0.9" rx="3"></rect><text x="160" y="170" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.17</text><text x="110" y="222" fill="#94a3b8" font-size="13" text-anchor="middle">Loose (default)</text><text x="110" y="238" fill="#64748b" font-size="11" text-anchor="middle">TP=18 FN=2 FP=180</text><rect x="220" y="142.3" width="40" height="57.7" fill="#a78bfa" opacity="0.9" rx="3"></rect><text x="240" y="135" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.41</text><rect x="270" y="102" width="40" height="98" fill="#38bdf8" opacity="0.9" rx="3"></rect><text x="290" y="94" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.70</text><rect x="320" y="127.3" width="40" height="72.7" fill="#fbbf24" opacity="0.9" rx="3"></rect><text x="340" y="120" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.52</text><text x="290" y="222" fill="#94a3b8" font-size="13" text-anchor="middle">Balanced</text><text x="290" y="238" fill="#64748b" font-size="11" text-anchor="middle">TP=14 FN=6 FP=20</text><rect x="400" y="83.4" width="40" height="116.6" fill="#a78bfa" opacity="0.9" rx="3"></rect><text x="420" y="76" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.83</text><rect x="450" y="165" width="40" height="35" fill="#38bdf8" opacity="0.9" rx="3"></rect><text x="470" y="158" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.25</text><rect x="500" y="146.1" width="40" height="53.9" fill="#fbbf24" opacity="0.9" rx="3"></rect><text x="520" y="139" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.38</text><text x="470" y="222" fill="#94a3b8" font-size="13" text-anchor="middle">Strict</text><text x="470" y="238" fill="#64748b" font-size="11" text-anchor="middle">TP=5 FN=15 FP=1</text><rect x="20" y="10" width="12" height="12" fill="#a78bfa"></rect><text x="38" y="20" fill="#cbd5e1" font-size="12">Precision</text><rect x="120" y="10" width="12" height="12" fill="#38bdf8"></rect><text x="138" y="20" fill="#cbd5e1" font-size="12">Recall</text><rect x="210" y="10" width="12" height="12" fill="#fbbf24"></rect><text x="228" y="20" fill="#cbd5e1" font-size="12">F1</text></svg>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">F1 refuses to reward a one-sided model: the noisy default scores 0.17, the blind strict rule 0.38, and the balanced threshold 0.52.</p>
+      </section>
+
+      <!-- SLIDE (original 29): F1 - Siblings -->
+      <section class="slide" id="slide-29">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">F1 - Siblings</span>
+          <h2>F1 vs. Accuracy vs. MCC</h2>
+        </div>
+        <table class="matrix-table" style="max-width: 980px; margin: 1rem auto; font-size: 1.02rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Metric</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Uses TN?</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Behavior under imbalance</th>
+              <th style="font-size: 1.05rem; padding: 0.85rem 1rem;">Best used when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;"><b>Accuracy</b></td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem;">Yes</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">Easily misleading - a model that always predicts "negative" can score high accuracy on rare-event data</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">Classes are roughly balanced and errors cost about the same</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;"><b style="color: var(--secondary-amber);">F1</b></td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem;">No</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">Focuses only on the positive class; balances Precision and Recall</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">Positive class is rare or is specifically what you care about</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.85rem 1rem;"><b>MCC</b></td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem;">Yes</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">A true correlation coefficient using all four cells; robust to imbalance</td>
+              <td style="font-size: 0.98rem; padding: 0.85rem 1rem; line-height: 1.4;">You want one statistically honest summary number, at the cost of less intuitive interpretation</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- NEW: One model, four verdicts (benchmark) -->
+      <section class="slide" id="four-verdicts">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Quatro veredictos)</h4>
+          <p>Mesma matriz do benchmark, quatro "notas únicas". A acurácia é a única que prefere o modelo que nunca alerta. A acurácia balanceada é generosa (o termo de especificidade é dominado pelos TN); F1 e MCC são duros porque a precisão é 9,1%. Nenhum número está errado: cada um responde a uma pergunta diferente. Isso prepara o Ato 5.</p>
+          <p>Cálculos: F1 = 36/218 ≈ 0,165. MCC = (18·9.800 − 180·2) / √(198·20·9.980·9.802) ≈ 0,283. BA = (0,900 + 0,982)/2 ≈ 0,941. Modelo B: TP = 0, então F1 = 0; MCC indefinido (nenhum positivo previsto), 0 por convenção; BA = (0 + 1)/2 = 0,5.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">Back to the Benchmark</span>
+          <h2>One Matrix, Four Verdicts</h2>
+          <div class="subtitle">The opening question again: our classifier (A) against the model that never alerts (B), scored by four single-number metrics.</div>
+        </div>
+        <table class="matrix-table" style="max-width: 960px; margin: 0.8rem auto; font-size: 1.04rem;">
+          <thead>
+            <tr>
+              <th style="padding: 0.8rem 1.1rem;">Metric</th>
+              <th style="padding: 0.8rem 1.1rem; text-align: right;">Model A (classifier)</th>
+              <th style="padding: 0.8rem 1.1rem; text-align: right;">Model B (never alerts)</th>
+              <th style="padding: 0.8rem 1.1rem;">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 0.75rem 1.1rem;"><b>Accuracy</b></td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">98.18%</td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">99.80%</td>
+              <td style="padding: 0.75rem 1.1rem; color: var(--secondary-amber); font-weight: 700;">B wins</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.75rem 1.1rem;"><b>Balanced Accuracy</b></td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">94.1%</td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">50.0%</td>
+              <td style="padding: 0.75rem 1.1rem; color: var(--primary-teal); font-weight: 700;">A wins, and looks excellent</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.75rem 1.1rem;"><b style="color: var(--secondary-amber);">F1</b></td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">0.165</td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">0</td>
+              <td style="padding: 0.75rem 1.1rem; color: var(--primary-teal); font-weight: 700;">A wins, but looks poor</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.75rem 1.1rem;"><b>MCC</b></td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">0.283</td>
+              <td style="padding: 0.75rem 1.1rem; text-align: right;">0 (by convention)</td>
+              <td style="padding: 0.75rem 1.1rem; color: var(--primary-teal); font-weight: 700;">A wins, modestly</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="card highlight">
+          <p>No number is wrong: each answers a different question. Balanced accuracy is generous because the 9,800 true negatives dominate specificity; F1 and MCC are harsh because Precision is 9.1%. Which one to report depends on which mistake costs you something.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 30): Synthesis -->
+      <section class="slide" id="slide-30">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Synthesis</span>
+          <h2>Recall vs. FDR vs. F1 - Side by Side</h2>
+        </div>
+        <table class="matrix-table" style="max-width: 960px; margin: 1.2rem auto; font-size: 1.05rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.08rem; padding: 0.85rem 1.1rem;">Metric</th>
+              <th style="font-size: 1.08rem; padding: 0.85rem 1.1rem;">Anchor</th>
+              <th style="font-size: 1.08rem; padding: 0.85rem 1.1rem;">Question</th>
+              <th style="font-size: 1.08rem; padding: 0.85rem 1.1rem;">Blind spot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;"><b style="color: var(--primary-teal);">Recall</b></td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">Actual positive row</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">Did we miss real problems?</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem; line-height: 1.45;">Says nothing about false alarms</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;"><b style="color: #f43f5e;">FDR</b></td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">Predicted positive column</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">Are our alerts mostly right or mostly noise?</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem; line-height: 1.45;">Says nothing about how much we missed</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;"><b style="color: var(--secondary-amber);">F1</b></td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">Both, combined</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem;">How balanced is the tradeoff overall?</td>
+              <td style="font-size: 1.02rem; padding: 0.9rem 1.1rem; line-height: 1.45;">Ignores true negatives entirely; can hide which side (FP or FN) is the problem</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================================================================
+           ATO 5: A DECISÃO
+           ================================================================ -->
+
+      <!-- NEW: Act 5 Divider -->
+      <section class="slide" id="act-5">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 5)</h4>
+          <p>Os quatro veredictos discordaram. A saída não é escolher a "melhor" métrica, e sim perguntar qual erro custa caro. Depois, a bússola externa: as curvas mostram que o limiar é um botão que desliza entre lacunas e ruído.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: var(--secondary-amber); font-family: var(--font-heading); margin-bottom: 0.5rem;">05</div>
+          <div class="sprint-badge badge-demo" style="margin-bottom: 1rem;">Act 5 · The Decision</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">"Which Mistake Costs Us More?"</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">The cost of each mistake picks the metric; the threshold slides along the tradeoff</p>
+          <div class="act-asker">Asked by the SOC manager</div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 31): Decision Framework -->
+      <section class="slide" id="slide-31">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Decision Framework</span>
+          <h2>Which Mistake Actually Costs You Something?</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.75rem;">
+          <div class="card accent-teal">
+            <p><b>Question 1:</b> Which hurts more - missing a real positive, or raising a false alarm?</p>
+            <p style="margin-top: 0.5rem;"><b>If missed events are costlier</b> (undetected disease, fraud, intrusion) → prioritize <b>Recall</b>. Accept a higher FDR as the cost of catching more.</p>
+            <p style="margin-top: 0.5rem;"><b>If false alarms are costlier</b> (analyst overload, unnecessary treatment, expensive auto-response) → prioritize <b>Precision / FDR</b>. Treat Recall as "good enough," not maximal.</p>
+          </div>
+          <div class="card accent-amber">
+            <p><b>Question 2:</b> Do you need one single number for model-vs-model comparison or a leaderboard?</p>
+            <p style="margin-top: 0.5rem;">If yes → use <b>F1</b> (or weighted $F_\beta$ to explicitly tilt toward Recall or Precision). If no → report Recall and Precision/FDR separately and discuss the tradeoff explicitly.</p>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Heuristic to remember: Recall = "are we missing problems," FDR = "can we trust an alert," F1 = "how balanced is it overall."</p>
+      </section>
+
+      <!-- NEW: Every metric picks a different threshold -->
+      <section class="slide" id="threshold-picks">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Cada métrica escolhe um limiar)</h4>
+          <p>O mesmo Modelo A em três limiares. Pedir que a plateia diga qual limiar escolheria antes de revelar a tabela. Cada métrica premia um limiar diferente: Recall e acurácia balanceada escolhem o frouxo, precisão e acurácia escolhem o estrito, F1 e MCC escolhem o equilibrado. Escolher a métrica já é escolher o limiar; por isso a pergunta de custo vem antes.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Back to the Benchmark</span>
+          <h2>Every Metric Picks a Different Threshold</h2>
+          <div class="subtitle">Model A at three thresholds. The highlighted cell is the threshold each metric would choose.</div>
+        </div>
+        <table class="matrix-table" style="max-width: 1000px; margin: 0.6rem auto; font-size: 1rem;">
+          <thead>
+            <tr>
+              <th style="padding: 0.75rem 0.9rem;">Threshold</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">Alerts</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">Recall</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">Precision</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">Accuracy</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">Bal. Acc.</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">F1</th>
+              <th style="padding: 0.75rem 0.9rem; text-align: right;">MCC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 0.7rem 0.9rem;"><b>Loose (default)</b></td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">198</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">0.90</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.09</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">98.18%</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">0.94</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.17</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.28</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.7rem 0.9rem;"><b>Balanced</b></td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">34</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.70</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.41</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">99.74%</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.85</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">0.52</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">0.54</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.7rem 0.9rem;"><b>Strict</b></td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">6</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.25</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">0.83</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right; color: var(--primary-teal); font-weight: 800;">99.84%</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.62</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.38</td>
+              <td style="padding: 0.7rem 0.9rem; text-align: right;">0.46</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="card highlight">
+          <p>Choosing a metric is choosing a threshold. That is why the cost question comes first: decide which mistake hurts, and the metric, and the threshold, follow.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 32): Overview Tree - Meta-Spaces (Ring 3) -->
+      <section class="slide" id="slide-32">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Radial Compass — Outer Orbits (Ring 3)</span>
+          <h2>Meta-Spaces: Continuous Curves &amp; Multiclass (Ring 3)</h2>
+          <div class="subtitle">Integrating across decision thresholds and scaling to multi-category classification.</div>
+        </div>
+        <div class="card" style="padding: 0.8rem; margin-bottom: 0.6rem;">
+<svg width="100%" height="385" viewBox="0 0 960 385" xmlns="http://www.w3.org/2000/svg" style="display: block; margin: 0.2rem auto; max-width: 960px; font-family: var(--font-body, 'Inter', sans-serif);">
+  <defs>
+    <filter id="glow-emerald-lg" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="rgba(16, 185, 129, 0.6)"/></filter>
+    <filter id="glow-violet-lg" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="rgba(167, 139, 250, 0.6)"/></filter>
+    <filter id="glow-amber-sm" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="rgba(245, 158, 11, 0.4)"/></filter>
+  </defs>
+
+  <!-- BACKGROUND CONCENTRIC RADIAL RINGS (GRID) -->
+  <circle cx="480" cy="188" r="80" fill="none" stroke="rgba(14, 165, 233, 0.18)" stroke-width="1.2" stroke-dasharray="3,3" />
+  <circle cx="480" cy="188" r="175" fill="none" stroke="rgba(245, 158, 11, 0.18)" stroke-width="1.2" stroke-dasharray="4,4" />
+  <circle cx="480" cy="188" r="280" fill="none" stroke="rgba(16, 185, 129, 0.3)" stroke-width="1.6" stroke-dasharray="5,5" />
+
+  <!-- SYMMETRIC RADIAL CONNECTING RAYS -->
+  <path d="M 390,160 C 310,130 250,110 180,114" fill="none" stroke="#10b981" stroke-width="2.2" />
+  <path d="M 570,160 C 650,130 710,110 780,114" fill="none" stroke="#10b981" stroke-width="2.2" />
+  <path d="M 390,216 C 310,246 250,266 180,246" fill="none" stroke="#a78bfa" stroke-width="2.2" />
+  <path d="M 570,216 C 650,246 710,266 780,246" fill="none" stroke="#a78bfa" stroke-width="2.2" />
+
+  <!-- UNIFIED CENTRAL HUB -->
+  <g filter="url(#glow-amber-sm)">
+    <rect x="350" y="156" width="260" height="64" rx="32" fill="var(--bg-card-highlight, rgba(15, 23, 42, 0.95))" stroke="var(--secondary-amber, #f59e0b)" stroke-width="2.2" />
+    <text x="480" y="180" fill="var(--text-main, #f8fafc)" font-size="12.5" font-weight="800" text-anchor="middle">⭘ Core: Rings 0, 1 &amp; 2 (Collapsed)</text>
+    <text x="480" y="198" fill="var(--secondary-amber, #f59e0b)" font-size="10.5" font-weight="600" text-anchor="middle">Matrix, 1D Rates &amp; Dual-Axis Syntheses</text>
+    <text x="480" y="210" fill="var(--text-muted, #94a3b8)" font-size="8.5" text-anchor="middle">Fixed Operating Point Baseline (F₁, MCC, ACC, DOR)</text>
+  </g>
+
+  <!-- NORTH-WEST: ROC CURVE & ROC AUC -->
+  <g filter="url(#glow-emerald-lg)">
+    <rect x="20" y="30" width="320" height="84" rx="10" fill="rgba(16, 185, 129, 0.16)" stroke="#10b981" stroke-width="2.4" />
+    <text x="180" y="52" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">★ ROC Curve &amp; ROC AUC</text>
+    <text x="180" y="71" fill="#10b981" font-size="11" font-weight="600" text-anchor="middle">∫ TPR d(FPR) — Threshold-Invariant Ranking</text>
+    <text x="180" y="89" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Wilcoxon-Mann-Whitney P(Score⁺ &gt; Score⁻)</text>
+    <text x="180" y="102" fill="#6ee7b7" font-size="9" text-anchor="middle">Discrimination Power Across All Operational Cutoffs</text>
+  </g>
+
+  <!-- NORTH-EAST: PR CURVE & PR AUC -->
+  <g filter="url(#glow-emerald-lg)">
+    <rect x="620" y="30" width="320" height="84" rx="10" fill="rgba(16, 185, 129, 0.16)" stroke="#10b981" stroke-width="2.4" />
+    <text x="780" y="52" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">★ PR Curve &amp; PR AUC (Average Precision)</text>
+    <text x="780" y="71" fill="#10b981" font-size="11" font-weight="600" text-anchor="middle">∫ Precision d(Recall) — Baseline = π (Prevalence)</text>
+    <text x="780" y="89" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Expected Cost Curves &amp; Utility Threshold Sweeps</text>
+    <text x="780" y="102" fill="#6ee7b7" font-size="9" text-anchor="middle">Gold Standard for Severe Class Imbalance &amp; Rare Events</text>
+  </g>
+
+  <!-- SOUTH-WEST: MULTICLASS ONE-VS-REST -->
+  <g filter="url(#glow-violet-lg)">
+    <rect x="20" y="246" width="320" height="84" rx="10" fill="rgba(167, 139, 250, 0.16)" stroke="#a78bfa" stroke-width="2.4" />
+    <text x="180" y="268" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">✦ Multiclass: One-vs-Rest (OvR)</text>
+    <text x="180" y="287" fill="#a78bfa" font-size="11" font-weight="600" text-anchor="middle">Macro-Averaging: Equal Weight (K⁻¹ ∑ Mₖ)</text>
+    <text x="180" y="305" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Weighted-Averaging: Scaled by Class Support Nₖ/N</text>
+    <text x="180" y="318" fill="#c4b5fd" font-size="9" text-anchor="middle">K × K Matrix Decomposed into K Independent Binaries</text>
+  </g>
+
+  <!-- SOUTH-EAST: MULTICLASS COVARIANCE & MICRO-AVERAGING -->
+  <g filter="url(#glow-violet-lg)">
+    <rect x="620" y="246" width="320" height="84" rx="10" fill="rgba(167, 139, 250, 0.16)" stroke="#a78bfa" stroke-width="2.4" />
+    <text x="780" y="268" fill="var(--text-main, #f8fafc)" font-size="13" font-weight="800" text-anchor="middle">✦ Multiclass: Global Covariance</text>
+    <text x="780" y="287" fill="#a78bfa" font-size="11" font-weight="600" text-anchor="middle">Micro-Averaging: Global Pool of TP, FP, FN</text>
+    <text x="780" y="305" fill="var(--text-muted, #cbd5e1)" font-size="10" text-anchor="middle">Multiclass MCC (Gorodkin R_K) &amp; Multiclass Kappa</text>
+    <text x="780" y="318" fill="#c4b5fd" font-size="9" text-anchor="middle">Full K × K Joint Correlation without OvR Artifacts</text>
+  </g>
+</svg>
+</div>
+        <p style="color: var(--text-muted); text-align: center;">The three thresholds above are three points on one curve. Sweep every threshold and you get ROC and PR curves. On rare events, prefer PR AUC: its random baseline is the prevalence (0.002 here), so it cannot look good by riding on the 9,980 negatives the way ROC AUC can.</p>
+      </section>
+
+      <!-- ================================================================
+           ATO 6: A EXPLICAÇÃO (AUDITOR)
+           ================================================================ -->
+
+      <!-- NEW: Act 6 Divider (replaces original 33) -->
+      <section class="slide" id="act-6">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Ato 6)</h4>
+          <p>Ponte: antes de suspender uma conta sinalizada, o analista (ou o auditor) precisa justificar a decisão. O modelo pode acertar pelo motivo errado, e nenhuma métrica da matriz de confusão enxerga isso. Daí um eixo novo de avaliação: a fidelidade da explicação.</p>
+        </aside>
+        <div class="card highlight" style="text-align: center; max-width: 750px; margin: 2.5rem auto; padding: 2.5rem 2rem;">
+          <div style="font-size: 2.8rem; font-weight: 900; color: #10b981; font-family: var(--font-heading); margin-bottom: 0.5rem;">06</div>
+          <div class="sprint-badge badge-practice" style="margin-bottom: 1rem;">Act 6 · Explanation</div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.8rem;">"Why Did the Model Flag This Account?"</h1>
+          <p style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">Faithfulness: evaluating explanations, not models (Deletion AUC)</p>
+          <div class="act-asker">Asked by the analyst and the auditor</div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 34): Faithfulness - Why It Exists -->
+      <section class="slide" id="slide-34">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Faithfulness - Why It Exists</span>
+          <h2>A Different Axis of Evaluation</h2>
+          <div class="subtitle">Everything so far (Recall, FDR, F1) asks: "is the model’s decision correct?" Faithfulness asks a completely different question: "does the EXPLANATION of a decision reflect what the model actually relies on?"</div>
+        </div>
+        <div class="card">
+          <ul>
+            <li>A model can be highly accurate while its explanation (a saliency map, SHAP values, etc.) points at the wrong features entirely.</li>
+            <li>Accuracy metrics cannot detect this - they only see the final prediction, not the reasoning behind it.</li>
+            <li>Faithfulness metrics were built specifically to test explanation methods, independent of how good the underlying model is.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 35): Deletion AUC - Core Idea -->
+      <section class="slide" id="slide-35">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Core Idea</span>
+          <h2>Remove the "Important" Features First</h2>
+          <div class="subtitle">If an explanation correctly identifies the features driving a prediction, removing those features FIRST should make the model’s confidence collapse quickly.</div>
+        </div>
+        <div class="card accent-teal" style="margin-bottom: 1rem;">
+          <p style="font-size: 1.1rem;">If the model barely notices the "important" features being stripped away, that is strong evidence the explanation pointed at the wrong things.</p>
+        </div>
+        <div class="card">
+          <p>This turns a qualitative claim ("this pixel/word mattered most") into a testable, quantitative prediction about how the output should degrade.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 36): Deletion AUC - Procedure -->
+      <section class="slide" id="slide-36">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Procedure</span>
+          <h2>Five Steps</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.75rem;">
+          <div class="card">
+            <p><b>1. Attribute.</b> Compute attribution scores for one input, with respect to one target output (usually the predicted class).</p>
+            <p style="margin-top: 0.5rem;"><b>2. Rank.</b> Order every feature from most to least important according to those attribution scores.</p>
+            <p style="margin-top: 0.5rem;"><b>3. Delete progressively.</b> Remove features in that ranked order, substituting a neutral baseline (zero, blur, mask token, dataset-specific fill).</p>
+          </div>
+          <div class="card">
+            <p><b>4. Re-score.</b> After every removal step, re-run the model and record its score for the original target class.</p>
+            <p style="margin-top: 0.5rem;"><b>5. Integrate.</b> Plot score vs. fraction of features removed; the area under that curve is the Deletion AUC.</p>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">In practice, deletions happen in batches (top 1%, top 5%, ...) rather than one feature at a time, purely for computational efficiency.</p>
+      </section>
+
+      <!-- SLIDE (original 37): Deletion AUC - Formula -->
+      <section class="slide" id="slide-37">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Formula</span>
+          <h2>Formula and Pseudocode</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.75rem;">
+          <div class="card highlight" style="font-size: 0.95rem; line-height: 1.6;">
+            <div style="text-align: center; margin-bottom: 0.5rem;">
+              $$\text{DAUC} \approx \frac{1}{K} \sum_{t=0}^{K-1} \frac{s_t + s_{t+1}}{2}$$
+            </div>
+            <div style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.85rem;">
+              $K$ equal removal steps; $s_t = s(x \setminus R_t)$, with $R_t$ = top-attributed features removed by step $t$ ($s_0$ = intact input)<br>$s(\cdot)$ = model target-class score (probability or logit)
+            </div>
+            <div style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border-color); font-size: 0.88rem;">
+              Unequal steps ($f_t$ = fraction removed):<br>
+              $$\text{DAUC} \approx \sum_{t} \frac{s_t + s_{t+1}}{2} \, (f_{t+1} - f_t)$$
+            </div>
+          </div>
+          <div class="code-container">
+            <div class="code-header"><span>Pseudocode</span></div>
+            <pre class="code-block" style="font-size: 0.82rem; margin: 0; padding: 0.8rem;"><code>order = argsort(attributions, descending)
+x_t = x
+for t in 0..m:
+    scores.append( f_target(x_t) )
+    remove next batch from x_t
+        (fill with baseline b)
+DAUC = trapezoid_area(scores vs fraction_removed)</code></pre>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">This is structurally the same kind of calculation as the area under an ROC curve - just with "fraction of features removed" on the x-axis instead of false positive rate.</p>
+      </section>
+
+      <!-- SLIDE (original 38): Deletion AUC - Worked Example -->
+      <section class="slide" id="slide-38">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Worked Example</span>
+          <h2>A Tiny 3-Feature Model</h2>
+          <div class="subtitle">Attributions: A=0.9, B=0.5, C=0.1 → deletion order is A, then B, then C. Watch the model’s confidence in its own prediction collapse as each is removed.</div>
+        </div>
+        <div class="card" style="display: flex; justify-content: center; align-items: center; padding: 1rem;">
+          <svg width="420" height="260" viewBox="0 0 420 260"><line x1="40" y1="220" x2="380" y2="220" stroke="#334155" stroke-width="2"></line><line x1="40" y1="20" x2="40" y2="220" stroke="#334155" stroke-width="2"></line><path d="M40,30 L153.322,100 L266.678,180 L380,210 L380,220 L40,220 Z" fill="#2dd4bf" opacity="0.15"></path><path d="M40,30 L153.322,100 L266.678,180 L380,210" fill="none" stroke="#2dd4bf" stroke-width="3"></path><circle cx="40" cy="30" r="5" fill="#2dd4bf"></circle><text x="40" y="18" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.95</text><text x="40" y="234" fill="#64748b" font-size="10" text-anchor="middle">None removed</text><circle cx="153.322" cy="100" r="5" fill="#2dd4bf"></circle><text x="153.322" y="88" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.60</text><text x="153.322" y="234" fill="#64748b" font-size="10" text-anchor="middle">Remove A</text><circle cx="266.678" cy="180" r="5" fill="#2dd4bf"></circle><text x="266.678" y="168" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.20</text><text x="266.678" y="234" fill="#64748b" font-size="10" text-anchor="middle">Remove A,B</text><circle cx="380" cy="210" r="5" fill="#2dd4bf"></circle><text x="380" y="198" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="700">0.05</text><text x="380" y="234" fill="#64748b" font-size="10" text-anchor="middle">Remove A,B,C</text><text x="68" y="14" fill="#94a3b8" font-size="11">Target-class score</text></svg>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Trapezoidal area under this curve: (0.775 + 0.40 + 0.125) / 3 ≈ 0.433 - a relatively low Deletion AUC, which is GOOD here because it means the top-ranked features really did drive the prediction.</p>
+      </section>
+
+      <!-- SLIDE (original 39): Deletion AUC - Reading the Value -->
+      <section class="slide" id="slide-39">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Reading the Value</span>
+          <h2>Lower Is Better (Usually)</h2>
+        </div>
+        <div class="card highlight" style="margin-bottom: 1rem;">
+          <ul>
+            <li><b>Low Deletion AUC:</b> the score collapsed fast - the top-ranked features really were the ones the model depended on. Good explanation.</li>
+            <li><b>High Deletion AUC:</b> the model stayed confident even after "important" features were removed - the explanation likely mis-ranked what actually matters.</li>
+          </ul>
+        </div>
+        <div class="card accent-amber">
+          <h4>Gotcha</h4>
+          <p>Some papers report $1 - \text{AUC}$ so that higher becomes better, matching Insertion-style convention. Always check which convention a paper is using before comparing numbers across sources.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 40): Deletion AUC - Siblings -->
+      <section class="slide" id="slide-40">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Siblings</span>
+          <h2>The Faithfulness Metric Family</h2>
+        </div>
+        <table class="matrix-table" style="max-width: 920px; margin: 0.9rem auto; font-size: 1.02rem;">
+          <thead>
+            <tr>
+              <th style="font-size: 1.05rem; padding: 0.8rem 1.1rem;">Metric</th>
+              <th style="font-size: 1.05rem; padding: 0.8rem 1.1rem;">What it does</th>
+              <th style="font-size: 1.05rem; padding: 0.8rem 1.1rem; text-align: center;">Better direction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.75rem 1.1rem;"><b style="color: var(--primary-teal);">Deletion AUC</b></td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem;">Remove features in importance order</td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem; text-align: center; font-weight: 600;">Lower</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.75rem 1.1rem;"><b>Insertion AUC</b></td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem;">Start from baseline, add features back in importance order</td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem; text-align: center; font-weight: 600;">Higher</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.75rem 1.1rem;"><b>Comprehensiveness</b></td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem;">Score drop when the rationale subset is removed</td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem; text-align: center; font-weight: 600;">Bigger drop is better</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.75rem 1.1rem;"><b>Sufficiency</b></td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem;">Score preserved when ONLY the rationale is kept</td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem; text-align: center; font-weight: 600;">Smaller drop is better</td>
+            </tr>
+            <tr>
+              <td style="font-size: 1rem; padding: 0.75rem 1.1rem;"><b>Infidelity</b></td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem;">Expected squared error between the output change the explanation predicts and the actual change, under perturbations</td>
+              <td style="font-size: 0.98rem; padding: 0.75rem 1.1rem; text-align: center; font-weight: 600;">Lower</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="color: var(--text-muted); font-size: 0.86rem; margin-top: 0.75rem; text-align: center; max-width: 920px; margin-left: auto; margin-right: auto;">Deletion/Insertion are ranking-based removal curves; Comprehensiveness/Sufficiency come from NLP rationale-extraction work; Infidelity is conceptually different - it measures mismatch under perturbations rather than a removal curve.</p>
+      </section>
+
+      <!-- SLIDE (original 41): Deletion AUC - Pitfalls -->
+      <section class="slide" id="slide-41">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Pitfalls</span>
+          <h2>Two Known Criticisms</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-rose">
+            <h4>Out-of-distribution artifacts</h4>
+            <p>Zeroing/masking features often creates inputs the model never saw in training. The resulting score drop may reflect sensitivity to a weird artifact, not genuine evidence about importance - especially severe for images and text.</p>
+          </div>
+          <div class="card accent-amber">
+            <h4>Ranking-only sensitivity</h4>
+            <p>The metric mostly tests the ORDER implied by an attribution method, not the actual magnitude of scores. Two very differently-calibrated explanations can score nearly identically if they rank features the same way - making it somewhat gameable.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 42): Deletion AUC - Best Practices -->
+      <section class="slide" id="slide-42">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">Deletion AUC - Best Practices</span>
+          <h2>A Checklist for 2024-2026 Practice</h2>
+        </div>
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <ul>
+            <li>Use a strong, domain-appropriate replacement baseline instead of naive zeroing wherever feasible.</li>
+            <li>Always report Deletion AND Insertion together, never just one alone.</li>
+            <li>Check stability across random seeds and perturbation protocols before trusting a single run.</li>
+            <li>Use several faithfulness metrics side by side - no single one is reliable across every data modality.</li>
+            <li>Treat results as comparative between explanation methods on the same model, not as an absolute universal score.</li>
+          </ul>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Newer work (e.g. F-Fidelity) tries to avoid the OOD artifact problem using randomized masking plus explanation-agnostic fine-tuning - a sign the field still treats Deletion AUC as a useful but imperfect quick probe.</p>
+      </section>
+
+      <!-- ================================================================
+           FECHO
+           ================================================================ -->
+
+      <!-- SLIDE (original 43): Wrap-Up -->
+      <section class="slide" id="slide-43">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Wrap-Up</span>
+          <h2>Two Axes of Trustworthy ML</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div class="card accent-teal">
+            <h4>Axis 1 - Is the decision correct?</h4>
+            <p>Recall, FDR, F1, and the rest of the confusion-matrix family. All built from TP, FP, TN, FN.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h4>Axis 2 - Is the explanation trustworthy?</h4>
+            <p>Deletion AUC and its siblings (Insertion AUC, Comprehensiveness, Sufficiency, Infidelity). Built from removing/adding features and watching the score react.</p>
+          </div>
+        </div>
+        <div class="card highlight">
+          <p>A model can score well on one axis and fail badly on the other - both matter for genuinely trustworthy ML.</p>
+        </div>
+      </section>
+
+      <!-- NEW: Back to the opening question -->
+      <section class="slide" id="answer">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Resposta ao gancho)</h4>
+          <p>Fechar o arco: voltar ao slide 2 e responder. A acurácia escolhia B; cada pessoa do SOC, com a sua pergunta, escolhe A, mas com ressalvas diferentes. A resposta certa não é um número, é o conjunto de perguntas.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">The Opening Question, Answered</span>
+          <h2>So, Which Detector Would You Deploy?</h2>
+          <div class="subtitle">Model A (98.18% accuracy) against Model B (99.80%, never alerts), one last time.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0.8rem;">
+          <div class="card accent-amber">
+            <h4>What accuracy said</h4>
+            <p>Deploy Model B. Its 99.80% comes from the 9,800 easy true negatives; it never catches a compromised account.</p>
+          </div>
+          <div class="card accent-teal">
+            <h4>What each question said</h4>
+            <ul>
+              <li><b>Leadership:</b> A catches 18 of 20; B catches none.</li>
+              <li><b>Analyst:</b> at its default threshold A's queue is 91% noise; the balanced threshold cuts it to 34 alerts, 41% of them real.</li>
+              <li><b>Manager:</b> report Recall and Precision side by side, with prevalence (0.2%) stated.</li>
+              <li><b>Auditor:</b> check that A's explanations are faithful before acting on them.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card highlight">
+          <p>Model A, at a threshold chosen by the cost of each mistake, with its noise made visible. No single number gave that answer; the questions did.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE (original 44): Key Takeaways -->
+      <section class="slide" id="slide-44">
+        <aside class="notes">
+          <h4>Notas do Apresentador (Takeaways)</h4>
+          <p>Conclusão: reforçar as cinco linhas essenciais (incluindo a prevalência) ao escolher métricas. Lembrar a audiência de que não existe métrica universal: o custo da falha (FN vs FP) define a função de perda e a métrica de reporte do pipeline.</p>
+        </aside>
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Key Takeaways</span>
+          <h2>Remember These Five Lines</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div class="card">
+            <p><b>Prevalence:</b> always state it; it decides what Precision, F1 and Accuracy can be.</p>
+            <p style="margin-top: 0.5rem;"><b>Recall:</b> are we missing real problems?</p>
+            <p style="margin-top: 0.5rem;"><b>FDR:</b> are our alerts mostly right, or mostly noise?</p>
+          </div>
+          <div class="card">
+            <p><b>F1:</b> how balanced is the tradeoff overall?</p>
+            <p style="margin-top: 0.5rem;"><b>Faithfulness / Deletion AUC:</b> does the explanation match what the model actually relies on?</p>
+          </div>
+        </div>
+        <div class="card highlight">
+          <p>Pick the metric that matches which mistake actually costs you something in your application - rather than defaulting to whatever the literature happens to report.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="controls-left">
+        <button class="btn-ctrl btn-circle" id="btn-prev" title="Anterior (← / Clique Esquerdo)">&lt;</button>
+      </div>
+      <div class="controls-right">
+        <button class="btn-ctrl btn-circle" id="btn-next" title="Próximo (→ / Clique Direito)">&gt;</button>
+        <span class="slide-counter" id="slideCounter">01 / 51</span>
+        <button class="btn-ctrl btn-circle" id="btn-help" title="Ajuda de Atalhos (?)">?</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="print-controls-overlay" id="print-controls-overlay">
+    <span><strong>Modo de Impressão</strong> (Atalho: P) — 1 slide por página</span>
+    <button class="btn-ctrl" id="btn-do-print">🖨️ Imprimir / Salvar PDF</button>
+    <button class="btn-ctrl" id="btn-exit-print">✕ Sair (Esc / P)</button>
+  </div>
+
+  <script src="Lousix/script.js"></script>
+
+  <!-- Fit to slide: shrinks a slide's content (CSS zoom) until it fits its card,
+       so no slide ever scrolls. Same technique the library uses for print. -->
+  <script>
+  {
+    const FIT_PROPS = ['zoom', 'width', 'height', 'max-width', 'max-height'];
+    const slides = Array.from(document.querySelectorAll('.slide'));
+
+    function clearFit(slide) {
+      FIT_PROPS.forEach((p) => slide.style.removeProperty(p));
+    }
+
+    function overflows(slide) {
+      return slide.scrollHeight > slide.clientHeight + 1 || slide.scrollWidth > slide.clientWidth + 1;
+    }
+
+    function applyScale(slide, s, w, h) {
+      slide.style.setProperty('zoom', String(s));
+      slide.style.setProperty('width', (w / s) + 'px');
+      slide.style.setProperty('height', (h / s) + 'px');
+      slide.style.setProperty('max-width', 'none');
+      slide.style.setProperty('max-height', 'none');
+    }
+
+    function fitSlide(slide) {
+      clearFit(slide);
+      if (!overflows(slide)) return;
+      const w = slide.offsetWidth;
+      const h = slide.offsetHeight;
+      let lo = 0.35, hi = 1;
+      for (let i = 0; i < 9; i++) {
+        const mid = (lo + hi) / 2;
+        applyScale(slide, mid, w, h);
+        if (overflows(slide)) hi = mid; else lo = mid;
+      }
+      applyScale(slide, Math.floor(lo * 0.98 * 1000) / 1000, w, h);
+    }
+
+    function fitAll() {
+      if (document.body.classList.contains('print-mode')) {
+        slides.forEach(clearFit);
+        return;
+      }
+      slides.forEach(fitSlide);
+    }
+
+    let pending = null;
+    function scheduleFit() {
+      if (pending) cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => { pending = null; fitAll(); });
+    }
+
+    window.addEventListener('resize', scheduleFit);
+    window.addEventListener('afterprint', scheduleFit);
+    window.addEventListener('beforeprint', () => slides.forEach(clearFit));
+    const fitObserver = new MutationObserver(scheduleFit);
+    fitObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-aspect'] });
+    const printObserver = new MutationObserver(scheduleFit);
+    printObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // Content that grows after the fit (MathJax, late fonts) refits only the slides that overflow
+    const growObserver = new ResizeObserver(() => {
+      if (document.body.classList.contains('print-mode')) return;
+      slides.forEach((s) => { if (overflows(s)) fitSlide(s); });
+    });
+    slides.forEach((s) => Array.from(s.children).forEach((c) => growObserver.observe(c)));
+
+    scheduleFit();
+    setTimeout(scheduleFit, 1500);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+    const waitMath = setInterval(() => {
+      if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+        clearInterval(waitMath);
+        MathJax.startup.promise.then(scheduleFit);
+      }
+    }, 100);
+  }
+  </script>
+
+</body>
+</html>

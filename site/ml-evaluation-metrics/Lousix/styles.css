@@ -583,6 +583,16 @@ body:not(.light-theme) .slide.zoom-mode figure.focused-target {
   transition: all var(--transition-fast, 0.25s ease);
 }
 
+/* Card height in grid rows: "equal" (default) or "auto" (fit content, centred).
+   data-card-height works on <html>, a slide or a single grid; the nearest wins.
+   Only cards are affected: other grid items keep the grid's centring. */
+[data-card-height="equal"] { --card-row-align: stretch; }
+[data-card-height="auto"]  { --card-row-align: center; }
+
+:is(.grid-2, .grid-3, .grid-4) > .card {
+  align-self: var(--card-row-align, stretch);
+}
+
 .card:hover {
   border-color: var(--primary-teal, #0EA5E9);
   transform: translateY(-3px);

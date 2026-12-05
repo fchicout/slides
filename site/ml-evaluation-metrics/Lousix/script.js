@@ -64,6 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <td class="shortcut-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>PgUp</kbd></td>
           </tr>
           <tr>
+            <td class="shortcut-desc">Ir para um Slide pelo Número</td>
+            <td class="shortcut-keys"><kbd>G</kbd></td>
+          </tr>
+          <tr>
             <td class="shortcut-desc">Notas do Apresentador</td>
             <td class="shortcut-keys"><kbd>N</kbd></td>
           </tr>
@@ -352,6 +356,75 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     shortcutsOverlay.classList.toggle('active');
   }
+
+  // --------------------------------------------------------------------------
+  // Go to slide by number (Shortcut 'G')
+  // --------------------------------------------------------------------------
+  const gotoOverlay = document.createElement('div');
+  gotoOverlay.className = 'goto-overlay';
+  gotoOverlay.innerHTML = `
+    <form class="goto-box" novalidate>
+      <label for="goto-input">Ir para o slide (1–${totalSlides})</label>
+      <input id="goto-input" type="text" inputmode="numeric" autocomplete="off" maxlength="4">
+      <div class="goto-error" role="alert"></div>
+      <div class="goto-hint">Enter para ir · Esc para cancelar</div>
+    </form>
+  `;
+  document.body.appendChild(gotoOverlay);
+  const gotoForm = gotoOverlay.querySelector('form');
+  const gotoInput = gotoOverlay.querySelector('input');
+  const gotoError = gotoOverlay.querySelector('.goto-error');
+
+  function openGoto() {
+    if (!totalSlides || document.body.classList.contains('print-mode')) return;
+    if (codeOverlay && codeOverlay.classList.contains('active')) return;
+    if (lightboxModal && lightboxModal.classList.contains('active')) return;
+    shortcutsOverlay.classList.remove('active');
+    blackScreenOverlay.classList.remove('active');
+    gotoInput.value = '';
+    gotoError.textContent = '';
+    gotoOverlay.classList.add('active');
+    gotoInput.focus();
+  }
+
+  function closeGoto() {
+    gotoOverlay.classList.remove('active');
+    gotoInput.blur();
+  }
+
+  gotoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = gotoInput.value.trim();
+    const number = Number(value);
+    if (!/^\d+$/.test(value) || number < 1 || number > totalSlides) {
+      gotoError.textContent = `Digite um número de 1 a ${totalSlides}.`;
+      gotoInput.select();
+      return;
+    }
+    closeGoto();
+    updateSlide(number - 1, 0);
+  });
+
+  // Keys, clicks and swipes inside the overlay must not drive the deck behind it
+  gotoOverlay.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeGoto();
+    }
+  });
+  gotoOverlay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target === gotoOverlay) closeGoto();
+    else gotoInput.focus();
+  });
+  gotoOverlay.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  ['touchstart', 'touchmove', 'touchend'].forEach((type) => {
+    gotoOverlay.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+  });
 
   // Get focusable blocks on a slide (.card, .flow-step, .matrix-table, .teams-code-box, .uml-box, .figure-container, figure, [data-zoomable])
   function getSlideBlocks(slide) {
@@ -1516,6 +1589,14 @@ document.addEventListener('DOMContentLoaded', () => {
       case '?':
         e.preventDefault();
         toggleHelpModal();
+        break;
+
+      case 'g':
+      case 'G':
+        // Leave Ctrl/Cmd+G (find next) to the browser
+        if (e.ctrlKey || e.metaKey || e.altKey) break;
+        e.preventDefault();
+        openGoto();
         break;
 
       case 'p':

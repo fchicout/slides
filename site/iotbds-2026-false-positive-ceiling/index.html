@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cissaers" data-theme-mode="light"
+      data-matomo-url="https://analytics.fchicout.dev/" data-matomo-site-id="1"
+      data-matomo-hosts="fchicout.github.io">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The False Positive Ceiling: Why Machine Learning Needs Deterministic Context in IoT Defense &mdash; IoTBDS 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Lousix/styles.css">
+  <style>.matrix-table.compact th, .matrix-table.compact td { padding-top: 0.4rem; padding-bottom: 0.4rem; }</style>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: true },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script async src="Lousix/mathjax/tex-svg.js"></script>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="progress-container"><div class="progress-bar-fill"></div></div>
+  <div class="presentation-container">
+    <header class="top-bar">
+      <div class="logo"><span class="logo-accent">IoTBDS</span> 2026</div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button class="btn-ctrl" id="btn-theme">Light / Dark (T)</button>
+        <div class="badge-delivery">Position paper</div>
+      </div>
+    </header>
+    <main class="slides-deck">
+
+      <section class="slide title-slide active" id="slide-1">
+        <span class="sprint-badge badge-lec title-kicker">IoTBDS 2026 &bull; Benidorm, Spain &bull; Position paper</span>
+        <h1>The False Positive Ceiling</h1>
+        <p class="subtitle">Why Machine Learning Needs Deterministic Context in IoT Defense</p>
+        <p><strong>F&aacute;bio Chicout</strong>&sup1;, Pedro Liberal&sup1;, Matheus Vilarim&sup1;, Milton Lima&sup1;, Wellison Santos&sup1;, Justino Louren&ccedil;o&sup2;</p>
+        <p style="color:var(--text-muted); font-size:0.9rem;">&sup1;CISSA / CESAR, Recife, Brazil &bull; &sup2;ISPGaya, Vila Nova de Gaia, Portugal</p>
+        <p style="color:var(--text-muted); font-size:0.8rem;">Revised web edition of the conference talk</p>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Position paper presented at IoTBDS 2026 in Benidorm. The claim: the false positive problem is architectural, so the answer is architecture rather than better statistics.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-2">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">01 / The challenge</span>
+          <h2>The Crisis of Operational Trust</h2>
+          <div class="subtitle">Why the network layer carries the defense</div>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-teal">
+            <h3>Scale</h3>
+            <p>75 billion IoT devices were projected by 2025 [1]; MQTT is a de facto messaging standard among them.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>The update paradox</h3>
+            <p>Many deployed sensors cannot receive over-the-air firmware updates and stay exposed to implementation flaws [2].</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>Last line of defense</h3>
+            <p>The burden moves to the network layer, where an intrusion detection system must protect devices that cannot be patched.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>The unsupervised turn</h3>
+            <p>Labels are scarce, so detection leans on unsupervised learning such as Isolation Forest [3].</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>The 75 billion figure is a projection for 2025 quoted from Laghari et al. (2024), not a measurement.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-3">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">02 / The problem</span>
+          <h2>The "Cry Wolf" Dilemma: a False Positive Ceiling</h2>
+          <div class="subtitle">A security system that sounds the alarm every time a leaf blows</div>
+        </div>
+        <div class="callout callout-amber"><strong>False Positive Ceiling</strong> (our working definition): the threshold at which the statistical noise from the detection engine exceeds the cognitive capacity of the security analyst.</div>
+        <div class="grid-3">
+          <div class="card accent-red">
+            <h3>Alert fatigue</h3>
+            <p>Analysts stop trusting, and then stop reading, automated alerts.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>Entropy overload</h3>
+            <p>Models spend capacity learning protocol states that a standard already defines.</p>
+          </div>
+          <div class="card accent-teal">
+            <h3>Our position</h3>
+            <p>Tuning hyperparameters has reached diminishing returns. The ceiling is a consequence of how data reaches the model.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>The ceiling is our term for the point where detector noise exceeds what an analyst can process. Alarm metaphor: a system that rings every time a leaf blows.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-4">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">03 / Mechanism</span>
+          <h2>The Semantic Gap and Manifold Inflation</h2>
+          <div class="subtitle">A statistical outlier is not the same thing as a security incident</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>Indistinguishable bursts</h3>
+            <p>Sensor recalibration or a re-sync after dormancy can look like brute force or flooding to a distance- or density-based detector.</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>An elastic boundary</h3>
+            <p>Legitimate but erratic events stretch the boundary of "normal". Sparse regions leave statistical holes where benign samples are flagged.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>Distracted models</h3>
+            <p>Loud, linear attacks dominate what the model learns, while a low-and-slow wildcard subscription can pass unnoticed.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Example from the paper: a low-power medical sensor re-synchronizing after dormancy looks like an anomaly although the protocol requires the burst.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-5">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">04 / Beyond noise</span>
+          <h2>Scores Without Reasons</h2>
+          <div class="subtitle">Why precision alone does not restore trust</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>Explainability</h3>
+            <p>An anomaly score gives no rationale, so quarantining a critical controller is hard to justify.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>Maintenance paralysis</h3>
+            <p>Drift, reconfiguration and firmware updates move the baseline and force costly retraining.</p>
+          </div>
+          <div class="card accent-red">
+            <h3>The "perfect packet"</h3>
+            <p>A crafted message can look statistically average and still trigger a protocol implementation flaw.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>These two costs are not measured in our work; they motivate why alerts need a rationale an analyst can act on.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-6">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">05 / Argument</span>
+          <h2>An Analytical Estimate of the Gain</h2>
+          <div class="subtitle">Remove what is deterministic before estimating what is normal</div>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-teal">
+            <h3>Decomposition and volume</h3>
+            <p>Traffic splits into protocol-governed and residual parts, $X = X_{det} \cup X_{stoch}$. Assuming independence,</p>
+            <p>$$H(X) = H(X_{det}) + H(X_{stoch})$$</p>
+            <p>and the volume to be modelled grows as $V \propto 2^{H}$ [6].</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>Estimated gain</h3>
+            <p>With $N$ training samples and $P_{FP} = \kappa V / N$, filtering out $X_{det}$ gives</p>
+            <p>$$\mathcal{G} = \frac{P_{FP}^{raw}}{P_{FP}^{filtered}} = 2^{H(X_{det})}$$</p>
+            <p>so $P_{FP}$ does not decrease as residual entropy grows.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Present this as an analytical estimate. The next slide states what it assumes.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-7">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">06 / Reading the estimate</span>
+          <h2>What the Estimate Assumes</h2>
+          <div class="subtitle">A model-based argument, not a measured law</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-amber">
+            <h3>Assumptions</h3>
+            <p>Independent deterministic and residual parts; volume proportional to $2^{H}$; false positive probability proportional to volume over samples.</p>
+          </div>
+          <div class="card accent-red">
+            <h3>Not measured</h3>
+            <p>$H(X_{det})$ has not been estimated on real traffic, so the formula predicts no specific percentage.</p>
+          </div>
+          <div class="card accent-teal">
+            <h3>Next test</h3>
+            <p>Measure the removed entropy and compare the predicted trend with observed false positives.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Say this plainly if asked: the estimate shows a direction under a model. We did not measure the entropy of the removed traffic, so it does not predict the CAMED numbers.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-8">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">07 / Proposal</span>
+          <h2>The Filter-First Paradigm</h2>
+          <div class="subtitle">Complex Event Processing as a semantic guardrail in front of the model</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-purple">
+            <h3>1. Traffic</h3>
+            <p>The raw MQTT stream: protocol-governed exchanges mixed with behaviour that only statistics can judge.</p>
+          </div>
+          <div class="card accent-teal">
+            <h3>2. Deterministic layer</h3>
+            <p>Parsing, protocol validation and CEP rules resolve what is known, using explicit logic [4].</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>3. Probabilistic layer</h3>
+            <p>Unsupervised learning works on the residue that survives, with a smaller and cleaner input.</p>
+          </div>
+        </div>
+        <div class="callout callout-teal"><strong>Filter first, analyze second:</strong> a neuro-symbolic arrangement of cheap symbolic rules and flexible statistical detection.</div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Complex Event Processing evaluates explicit temporal rules over the stream, before any statistical inference.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-9">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">08 / Design principles</span>
+          <h2>Principles 1 and 2</h2>
+          <div class="subtitle">Who decides what</div>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-teal">
+            <h3>1. Deterministic primacy</h3>
+            <p>Known protocol threats belong to rules, not to inference. Reject malformed packets at parsing [2]; a valid packet in an invalid context is treated as malicious.</p>
+            <p><em>Example:</em> a brute force using packets without a required ClientID is dropped at the parser.</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>2. Probabilistic residuality</h3>
+            <p>The model receives traffic that is protocol-compliant yet statistically suspicious, so legitimate bursts do not reach it.</p>
+            <p><em>Example:</em> a recognised re-sync burst is set aside, leaving a low-volume exfiltration easier to see.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Examples are illustrative scenarios from the paper, not experiments.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-10">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">09 / Design principles</span>
+          <h2>Principles 3 and 4</h2>
+          <div class="subtitle">Cost and trust</div>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-amber">
+            <h3>3. Resource sovereignty</h3>
+            <p>Efficiency is a security metric. A light pre-filter invokes the heavier model selectively, and rules can be distributed to edge gateways.</p>
+            <p><em>Example:</em> a factory runs validation on gateways instead of one central deep model.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>4. Operational interpretability</h3>
+            <p>Trust matters more than accuracy on a static dataset. A deterministic overlay can mask Isolation Forest "ghost areas" [5].</p>
+            <p><em>Example:</em> a rare log dump inside an authorised maintenance window raises no alert.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Ghost areas are artefacts of the axis-parallel random splits in Isolation Forest, described by Chabchoub et al.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-11">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">10 / Evidence</span>
+          <h2>The CAMED Study</h2>
+          <div class="subtitle">An earlier implementation of the filter-first idea [7]</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>Pipeline</h3>
+            <p>Packet sniffer (Scapy), CEP pre-filter (Siddhi), then Isolation Forest on three MQTT header features.</p>
+            <p><strong>Rule:</strong> more than 50 requests from one source IP within 500 ms is forwarded as suspicious.</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>Data and setup</h3>
+            <p>Training sample of 10,000 records from MQTT-IoT-IDS2020; simulated network of 10,000 devices on a single laptop-class machine.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>Protocol</h3>
+            <p>30 runs of 2 minutes: one minute of normal traffic, then an MQTT brute force attack. Baseline "NoCEP" feeds the model directly.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>CAMED is our earlier study, Santos et al., ISPGaya 2025. It is the empirical support cited by the position paper, not a new experiment.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-12">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">11 / Evidence</span>
+          <h2>Fewer False Alarms, at a Memory Cost</h2>
+          <div class="subtitle">Means over 30 runs: baseline without CEP against CAMED [7]</div>
+        </div>
+        <table class="matrix-table compact">
+          <thead><tr><th>Metric</th><th>NoCEP</th><th>CAMED</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td>False positives per run (count)</td><td>218.33</td><td><strong>40.33</strong></td><td><strong>&minus;81.53%</strong></td></tr>
+            <tr><td>False positive rate (1 &minus; specificity)</td><td>16.0%</td><td><strong>8.4%</strong></td><td>&minus;7.6 points</td></tr>
+            <tr><td>F1-score</td><td>0.976</td><td><strong>0.993</strong></td><td>+0.017</td></tr>
+            <tr><td>CPU usage</td><td>93.48%</td><td><strong>87.80%</strong></td><td>&minus;5.68 points</td></tr>
+            <tr><td>Memory usage</td><td><strong>3.999 GB</strong></td><td>4.224 GB</td><td>+5.63%</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-amber">Metrics score only the packets that reach the model: on average about 5,756 per run without CEP and 3,596 with it. The extra memory comes from the Java-based CEP engine.</div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Say "false positive count", not "rate". The rate, one minus specificity, goes from 16.0% to 8.4%. The count falls further because the filter also sends fewer benign packets to the model. CPU change is in percentage points.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-13">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">12 / Scope</span>
+          <h2>What CAMED Shows, and What It Does Not</h2>
+          <div class="subtitle">Evidence for the direction, not yet for the whole paradigm</div>
+        </div>
+        <div class="grid-2">
+          <div class="card accent-emerald">
+            <h3>Evaluated</h3>
+            <ul><li>One attack: MQTT brute force</li><li>One rate-based CEP rule in front of Isolation Forest</li><li>Simulated traffic on a single machine</li><li>CEP forwards suspicious events; the model decides</li></ul>
+          </div>
+          <div class="card accent-amber">
+            <h3>Proposed, still to evaluate</h3>
+            <ul><li>Strict protocol parsing as a first layer</li><li>Context-aware baselines and alert suppression</li><li>Distributed CEP on edge gateways</li><li>Other attacks, protocols and constrained devices</li></ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Be explicit about the distance between the proposal and the evidence. This is the most useful slide for questions.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-14">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">13 / Outlook</span>
+          <h2>Research and Deployment Directions</h2>
+          <div class="subtitle">Where the filter-first position leads</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>Better benchmarks</h3>
+            <p>Model protocol-compliant noise, and report entropy reduction as a primary metric.</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>Reusable rules</h3>
+            <p>Build CEP rule hierarchies that remove deterministic traffic explicitly.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>Living defense</h3>
+            <p>Codify new MQTT vulnerabilities as rules, mapped with frameworks such as MITRE ATT&amp;CK, without waiting for retraining.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Close on the research agenda: report entropy reduction and false positives together, and publish reusable rule hierarchies.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-15">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">14 / Conclusion</span>
+          <h2>From Statistical Guesses to Deterministic Context</h2>
+          <div class="subtitle">The false positive ceiling is an architectural problem</div>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-red">
+            <h3>Position</h3>
+            <p>Chasing statistical perfection alone is a dead end for IoT security.</p>
+          </div>
+          <div class="card accent-teal">
+            <h3>Proposal</h3>
+            <p>Put deterministic protocol context in front of the probabilistic model.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>Evidence so far</h3>
+            <p>In CAMED: 81.53% fewer false positives and 5.68 points less CPU, for 5.63% more memory, on MQTT brute force.</p>
+          </div>
+        </div>
+        <div class="callout callout-teal">Leave to the model only what rules cannot know.</div>
+        <aside class="notes">
+          <h4>Speaker notes</h4>
+          <p>Thank the audience and invite questions.</p>
+        </aside>
+      </section>
+
+      <section class="slide" id="slide-16">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">References</span>
+          <h2>References</h2>
+          <div class="subtitle">Sources cited on the slides</div>
+        </div>
+        <ol style="line-height:1.5; font-size:0.88rem; margin-left:1.4rem;">
+          <li>S. U. A. Laghari et al., "Securing MQTT Ecosystem: Exploring Vulnerabilities, Mitigations, and Future Trajectories", <em>IEEE Access</em> 12, 2024. <a href="https://doi.org/10.1109/access.2024.3412030">10.1109/access.2024.3412030</a></li>
+          <li>M. Husnain et al., "Preventing MQTT Vulnerabilities Using IoT-Enabled Intrusion Detection System", <em>Sensors</em> 22(2), 2022. <a href="https://doi.org/10.3390/s22020567">10.3390/s22020567</a></li>
+          <li>F. T. Liu, K. M. Ting, Z.-H. Zhou, "Isolation Forest", ICDM, 2008. <a href="https://doi.org/10.1109/icdm.2008.17">10.1109/icdm.2008.17</a></li>
+          <li>D. Luckham, "The Power of Events: An Introduction to Complex Event Processing in Distributed Enterprise Systems", 2008. <a href="https://doi.org/10.1007/978-3-540-88808-6_2">10.1007/978-3-540-88808-6_2</a></li>
+          <li>Y. Chabchoub et al., "An In-Depth Study and Improvement of Isolation Forest", <em>IEEE Access</em> 10, 2022. <a href="https://doi.org/10.1109/access.2022.3144425">10.1109/access.2022.3144425</a></li>
+          <li>S. A. Sepúlveda-Fontaine, J. M. Amigó, "Applications of Entropy in Data Analysis and Machine Learning: A Review", <em>Entropy</em> 26(12), 2024. <a href="https://doi.org/10.3390/e26121126">10.3390/e26121126</a></li>
+          <li>W. R. M. Santos et al., "CAMED: A CEP-Driven Unsupervised Approach for Reducing False Positives in IoT Security", ISPGaya 2025. Code and data: <a href="https://github.com/CESAR-CISSA/camed_links/">github.com/CESAR-CISSA/camed_links</a></li>
+        </ol>
+      </section>
+
+    </main>
+    <footer class="bottom-bar">
+      <div class="controls-left"><button class="btn-ctrl btn-circle" id="btn-prev">&lt;</button></div>
+      <div class="controls-right">
+        <button class="btn-ctrl btn-circle" id="btn-next">&gt;</button>
+        <span class="slide-counter">01 / 16</span>
+        <button class="btn-ctrl btn-circle" id="btn-help">?</button>
+      </div>
+    </footer>
+  </div>
+  <script src="Lousix/script.js"></script>
+</body>
+</html>

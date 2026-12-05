@@ -1,5 +1,7 @@
 /**
  * SENAC HTML Presentation Engine - Script JS
+ * Copyright (C) 2026 Fabio Chicout and Pedro H G Liberal
+ * SPDX-License-Identifier: GPL-3.0-only (bundled Prism: MIT, see THIRD_PARTY_NOTICES.md)
  * Modular Prezi-Style 3D Zoom Spotlight & Sub-Step Focus Engine
  * Winner Master Template (2026.2)
  */
@@ -181,6 +183,11 @@ document.addEventListener('DOMContentLoaded', () => {
       topBarLogo.insertBefore(logoBrandEl, versionTagEl || null);
     }
     defaultLogoHtml = logoBrandEl.innerHTML.trim();
+    // An empty logo or the old placeholder gets the library's own name; a deck's own brand is kept
+    const logoText = logoBrandEl.textContent.replace(/\s+/g, ' ').trim();
+    if (['', 'Slide Library', 'Lousix'].includes(logoText) && !logoBrandEl.querySelector('img, svg')) {
+      defaultLogoHtml = '<a class="logo-link" href="https://github.com/fchicout/Lousix" target="_blank" rel="noopener"><span class="logo-accent">Lousix</span></a>';
+    }
 
     const firstSlide = document.querySelector('.slides-deck .slide.title-slide, .slides-deck .slide');
     const titleHeading = firstSlide ? firstSlide.querySelector('h1, h2') : null;

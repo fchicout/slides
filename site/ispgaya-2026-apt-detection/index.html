@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic" data-theme-mode="dark"
+      data-matomo-url="https://analytics.fchicout.dev/" data-matomo-site-id="1"
+      data-matomo-hosts="fchicout.github.io">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calibrated Semantic Manifolds for Robust Unsupervised APT Detection — ISPGaya 2026</title>
+  
+  <!-- Google Fonts: Outfit (Titles), Inter (Body), Fira Code (Monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Master Design System Styles (html-slide-library) -->
+  <link rel="stylesheet" href="Lousix/styles.css">
+
+  <!-- MathJax Configuration & Engine (Local Offline SVG Renderer with CDN Fallback) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script src="Lousix/mathjax/tex-svg.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';"></script>
+</head>
+<body>
+
+  <div class="bg-mesh"></div>
+  <div class="progress-container"><div class="progress-bar-fill"></div></div>
+
+  <div class="presentation-container">
+
+    <!-- Header Navigation Bar -->
+    <header class="top-bar">
+      <div class="logo">
+        <span class="logo-accent">ISPGaya 2026</span> • Paper #35
+        <span class="version-tag">CISSA / CESAR &amp; ISPGaya</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button class="btn-ctrl" id="btn-theme" title="Toggle Light / Dark Mode (T)">☀️ Mode (T)</button>
+        <div class="badge-delivery">International Congress</div>
+      </div>
+    </header>
+
+    <!-- Main Slides Deck Container -->
+    <main class="slides-deck">
+
+      <!-- SLIDE 1: Title Slide -->
+      <section class="slide active" id="slide-1" style="justify-content: center; text-align: center; padding: 3rem 4rem;">
+        <div style="margin-bottom: 1.5rem;">
+          <span class="sprint-badge badge-lec" style="font-size: 0.85rem; padding: 6px 18px; letter-spacing: 0.08em;">
+            ISPGaya International Congress 2026 • Paper #35
+          </span>
+        </div>
+
+        <h1 style="font-family: var(--font-heading, 'Outfit', sans-serif); font-size: 2.85rem; font-weight: 800; color: var(--primary-teal, #0EA5E9); line-height: 1.22; margin-bottom: 1.5rem; letter-spacing: -0.02em;">
+          Calibrated Semantic Manifolds for Robust Unsupervised APT Detection
+        </h1>
+
+        <div style="font-size: 1.25rem; font-weight: 600; color: var(--text-main, #F8FAFC); margin-bottom: 0.75rem;">
+          <strong>Fábio Chicout</strong>¹, Luciano Cabral², Justino Lourenço³, Wellison Santos², Milton Lima²
+        </div>
+
+        <div style="font-size: 0.95rem; color: var(--text-muted, #94A3B8); margin-bottom: 2.5rem; line-height: 1.6;">
+          ¹CISSA / CESAR &nbsp;•&nbsp; ²CESAR School &nbsp;•&nbsp; ³Instituto Superior Politécnico Gaya (ISPGaya)
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap;">
+          <div class="card" style="padding: 0.6rem 1.25rem; border-radius: 9999px; font-size: 0.82rem; background: rgba(255, 255, 255, 0.04); display: flex; align-items: center; gap: 0.5rem;">
+            <span>🛡️</span> <strong>Track:</strong> Cybersecurity &amp; AI
+          </div>
+          <div class="card" style="padding: 0.6rem 1.25rem; border-radius: 9999px; font-size: 0.82rem; background: rgba(255, 255, 255, 0.04); display: flex; align-items: center; gap: 0.5rem;">
+            <span>🔬</span> <strong>Lab:</strong> CISSA / CESAR
+          </div>
+          <div class="card" style="padding: 0.6rem 1.25rem; border-radius: 9999px; font-size: 0.82rem; background: rgba(255, 255, 255, 0.04); display: flex; align-items: center; gap: 0.5rem;">
+            <span>📍</span> Vila Nova de Gaia, Portugal • 2026
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 1 (Title)</h4>
+          <ul>
+            <li>Welcome the organizing committee and session attendees at ISPGaya 2026.</li>
+            <li>Introduce the paper authors and the collaborative initiative between CISSA/CESAR and ISPGaya.</li>
+            <li>State the objective: presenting a breakthrough in unsupervised APT anomaly detection using calibrated domain language models.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- SLIDE 2: About the Author / Presenter -->
+      <section class="slide" id="slide-2">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">About the Presenter</span>
+          <h2>Researcher &amp; DevSecOps Specialist</h2>
+          <div class="subtitle">Connecting applied cybersecurity, language models, and enterprise security telemetry</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 240px 1fr; gap: 2.2rem; align-items: center;">
+          <div style="position: relative; text-align: center;">
+            <img src="figures/profile.jpeg" alt="Fábio Chicout" style="width: 100%; max-width: 230px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); object-fit: cover; aspect-ratio: 1 / 1;">
+            <div style="position: absolute; bottom: -15px; left: -10px; background: #ffffff; padding: 5px; border-radius: 10px; border: 2px solid var(--primary-teal, #0EA5E9); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; align-items: center;">
+              <img src="figures/linkedin_qr.png" alt="LinkedIn QR Code" style="width: 80px; height: 80px; display: block; border-radius: 4px;">
+              <span style="font-size: 0.62rem; color: #090D16; font-weight: 800; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.04em;">LinkedIn</span>
+            </div>
+          </div>
+
+          <div class="card highlight" style="padding: 1.5rem 1.8rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 style="font-size: 1.6rem; color: var(--primary-teal, #0EA5E9); margin-bottom: 0.2rem; font-weight: 800;">Fábio Chicout</h3>
+                <div style="font-size: 0.95rem; color: var(--secondary-amber, #F59E0B); font-weight: 600;">
+                  Lead Author &amp; Presenter • Paper #35
+                </div>
+              </div>
+              <a href="https://www.linkedin.com/in/fabiocesar" target="_blank" rel="noopener noreferrer" class="btn-demo-link" style="font-size: 0.8rem;">
+                🔗 linkedin.com/in/fabiocesar
+              </a>
+            </div>
+
+            <ul style="line-height: 1.75; color: var(--text-main, #F8FAFC); font-size: 0.95rem; margin-left: 1.25rem;">
+              <li><strong>Researcher at CISSA:</strong> Cyber Intelligence &amp; System Security Analytics (CESAR), researching domain LLMs, manifold geometry, and anomaly detection.</li>
+              <li><strong>DevSecOps &amp; Infrastructure Lead:</strong> Driving security culture, automated compliance, and cloud architecture at <strong>UFPE</strong>.</li>
+              <li><strong>Professor of Computer Science:</strong> Teaching coding techniques, modern web architectures, and applied AI at <strong>Faculdade Senac Recife</strong>.</li>
+              <li><strong>Applied Mathematics:</strong> Strong foundation in linear algebra, topology, and probabilistic inference driving geometric ML architectures.</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 2 (About Me)</h4>
+          <ul>
+            <li>Introduce yourself briefly: Lead researcher on Paper #35 from CISSA/CESAR and UFPE.</li>
+            <li>Highlight research focus: intersecting deep learning, graph narratives, and unsupervised threat telemetry.</li>
+            <li>Invite attendees to scan the QR code to connect on LinkedIn during or after the congress session.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- SLIDE 3: Executive Overview -->
+      <section class="slide" id="slide-3">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">Executive Overview</span>
+          <h2>Problem Context &amp; Research Breakthrough</h2>
+          <div class="subtitle">Addressing extreme telemetry scarcity through geometric manifold alignment</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>🎯 The Threat Landscape</h3>
+            <p>Advanced Persistent Threats (APTs) blend into legitimate system telemetry, representing <strong>less than 0.004% of total logs</strong>. Supervised classifiers suffer catastrophic failure from extreme label scarcity.</p>
+          </div>
+          <div class="card highlight">
+            <h3>❓ Core Research Question</h3>
+            <p>Can domain-adapted cybersecurity language models (e.g., <code>SecureBERT</code>) replace general-purpose LLMs in autoencoder-based anomaly detection without performance collapse?</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>🔬 Key Breakthrough</h3>
+            <p>The failure of domain models is <strong>geometric</strong> ($\|x\|_2 \approx 1.86$ vs $11.34$), not semantic. <strong>Conformal manifold calibration</strong> unlocks state-of-the-art detection, reducing false alarms by <strong>74.67%</strong>.</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 3 (Overview)</h4>
+          <ul>
+            <li>Highlight the extreme class imbalance in enterprise telemetry (&lt; 0.004% attack logs).</li>
+            <li>Introduce the core theme: uncovering the hidden geometric mismatch of specialized cybersecurity LLMs.</li>
+            <li>Preview the breakthrough: conformal calibration recovers full detection capability with a 74.7% drop in false alerts.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- SLIDE 4: Foundational Paradigm -->
+      <section class="slide" id="slide-4">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">01 / Foundational Paradigm</span>
+          <h2>From Provenance Graphs to Reconstruction Anomaly Detection</h2>
+          <div class="subtitle">Bridging system telemetry and deep autoencoders via natural language narratives</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>1. Provenance Narratives</h3>
+            <p>Graph ingestors (ADAPT) parse raw kernel telemetry into structured sentences describing processes, files, and sockets (e.g., <code>"Process cmd.exe spawn burnout.bat..."</code>).</p>
+          </div>
+          <div class="card accent-purple">
+            <h3>2. Dense Latent Embeddings</h3>
+            <p>Pre-trained language encoders map unordered narrative bags into a $768$-dimensional dense vector space $\mathcal{X} \subset \mathbb{R}^{768}$, capturing execution context.</p>
+          </div>
+          <div class="card accent-emerald">
+            <h3>3. DAE Anomaly Scoring</h3>
+            <p>A Denoising Autoencoder trains <em>strictly</em> on benign telemetry ($y=0$). Attack traces fail reconstruction, yielding a high anomaly score:</p>
+            <p style="margin-top: 0.5rem; text-align: center;">$$\mathcal{S}(x) = \|x - \hat{x}\|_2^2$$</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 4</h4>
+          <p>Explain that unsupervised reconstruction loss eliminates the need for labeled attack data, making it ideal for detecting unseen zero-day exploits.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 5: The Domain-Specific Paradox -->
+      <section class="slide" id="slide-5">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">02 / The Paradox</span>
+          <h2>The Domain-Specific Performance Paradox</h2>
+          <div class="subtitle">Why specialized cybersecurity models unexpectedly crashed the downstream autoencoder</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card highlight">
+            <h3>Baseline: Generalist RoBERTa-base</h3>
+            <p>Following the APT-LLM paradigm on DARPA Transparent Computing (Bovia Linux scenario):</p>
+            <p>• Robust validation peak: <strong>$0.9353$ AUC-ROC</strong>.</p>
+            <p>• Assumption: General-purpose language models lack cyber domain semantics; specialized threat models should easily outperform them.</p>
+          </div>
+
+          <div class="card accent-red">
+            <h3>The Paradox: Uncalibrated Security LLMs</h3>
+            <p>Plugging in domain-adapted cybersecurity language models caused catastrophic collapse:</p>
+            <p>• <strong>SecureBERT + DAE:</strong> Crashed to <strong>$0.7716$ AUC-ROC</strong> (further collapsed to $0.7400$ upon tuning).</p>
+            <p>• <strong>CYBERT + DAE:</strong> Collapsed to <strong>0.00% Operational Recall</strong> ($0.7051$ AUC).</p>
+            <p>Standard engineering workflows would have discarded domain-specific LLMs as inferior.</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 5</h4>
+          <p>Emphasize the counter-intuitive finding: specialized models should have been better, but performed significantly worse. We refused to treat the autoencoder as a black box.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 6: Diagnostic Auditing -->
+      <section class="slide" id="slide-6">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">03 / Forensic Diagnostic Audit</span>
+          <h2>Unveiling the Physical &amp; Geometric Root Causes</h2>
+          <div class="subtitle">Auditing tensor distributions reveals magnitude mismatch and variance collapse</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-amber">
+            <h3>Tokenizer Integrity</h3>
+            <p>RoBERTa fragments cyber terms: <code>meter-pre-ter</code> (3 tokens), <code>meta-splo-it</code> (4 tokens).</p>
+            <p style="margin-top: 0.5rem;">SecureBERT preserves atomic artifacts: <code>meterpreter</code> (1 token), <code>metasploit</code> (2 tokens). Vocabulary was <em>not</em> the problem!</p>
+          </div>
+
+          <div class="card accent-red">
+            <h3>Dynamic Range Mismatch</h3>
+            <p>RoBERTa embeddings exhibit mean $L_2$ norm of $\mu = \mathbf{11.3430}$.</p>
+            <p style="margin-top: 0.5rem;">SecureBERT embeddings are compressed to $\mu = \mathbf{1.8633}$ (~$6\times$ drop!). DAE Xavier initialization treated SecureBERT signals as near-zero noise.</p>
+          </div>
+
+          <div class="card accent-purple">
+            <h3>Manifold Collapse (CYBERT)</h3>
+            <p>RoBERTa norm standard deviation: $\sigma = 0.2158$.</p>
+            <p style="margin-top: 0.5rem;">CYBERT norm variance collapsed to <strong>$\sigma = \mathbf{0.0024}$</strong>. All vectors mapped to a single point, destroying the reconstruction error gradient.</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 6</h4>
+          <p>Point out the contrast: SecureBERT has far superior vocabulary preservation, but its physical tensor magnitude was severely compressed.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 7: Corrective Architecture with SVG Visualization -->
+      <section class="slide" id="slide-7">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">04 / Proposed Architecture</span>
+          <h2>Conformal Manifold Alignment: Geometric Homothety</h2>
+          <div class="subtitle">Why scalar dilation restores energy without warping angular relationships (cos θ)</div>
+        </div>
+
+        <div class="grid-2" style="align-items: center;">
+          <div>
+            <div class="card accent-teal">
+              <h3>1. Conformal Scaling ($\kappa = 6.088\times$)</h3>
+              <p>Scaling multiplier: $\kappa = \frac{\mu_{\text{RoBERTa}}}{\mu_{\text{SecureBERT}}} = \frac{11.3430}{1.8633} \approx \mathbf{6.088}$.</p>
+              <p style="margin-top: 0.3rem;">$$\tilde{x} = \kappa \cdot x \implies \cos(\theta_{\tilde{x}, \tilde{y}}) \equiv \cos(\theta_{x, y})$$</p>
+              <p style="font-size: 0.85rem; color: #94a3b8;">Zero geometric distortion. Unlike LayerNorm/BatchNorm, conformal scaling never warps manifold angles.</p>
+            </div>
+
+            <div class="card accent-emerald" style="margin-top: 0.75rem;">
+              <h3>2. PCA-195 &amp; Self-Attention Bottleneck</h3>
+              <p>• <strong>PCA-195:</strong> Retains <strong>&gt;95% of cumulative variance</strong>, removing isotropic noise.</p>
+              <p>• <strong>Self-Attention:</strong> Acts as a statistical anchor, capturing long-range token correlations to stabilize the reconstruction landscape.</p>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <img src="figures/conformal_manifold_scaling.svg" alt="Conformal Manifold Scaling Illustration" style="max-width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);">
+            <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem;">
+              <em>Figure: Radial expansion of the SecureBERT manifold into the DAE sensitivity envelope while preserving $\theta$.</em>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 7</h4>
+          <p>Explain the SVG figure: the left circle is SecureBERT trapped in the dead zone. The right circle is the calibrated manifold matching the DAE receptive field, with the angle theta perfectly invariant.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 8: Performance Matrix -->
+      <section class="slide" id="slide-8">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">05 / Experimental Evaluation</span>
+          <h2>Unified Performance Matrix &amp; False Alarm Reduction</h2>
+          <div class="subtitle">Calibrated domain models establish state-of-the-art results while mitigating SOC alert fatigue</div>
+        </div>
+
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Model Configuration</th>
+              <th>Paradigm</th>
+              <th>AUC-ROC</th>
+              <th>Operational Recall</th>
+              <th>Operational FPR</th>
+              <th>XAI Faithfulness</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RoBERTa-base + DAE (Baseline)</strong></td>
+              <td>Unsupervised</td>
+              <td>$0.9353$</td>
+              <td>21.43%</td>
+              <td>1.13% (0.75% matched)</td>
+              <td style="color: var(--danger-red, #EF4444); font-weight: bold;">−32.60% (Unstable)</td>
+            </tr>
+            <tr>
+              <td><strong>SecureBERT + DAE (Uncalibrated)</strong></td>
+              <td>Unsupervised</td>
+              <td>$0.7716$</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>SecureBERT + DAE (Calibrated)</strong></td>
+              <td>Unsupervised</td>
+              <td><strong>$0.9516$</strong></td>
+              <td>14.29%</td>
+              <td style="color: var(--secondary-emerald, #10B981); font-weight: bold;"><strong>0.19%</strong></td>
+              <td style="color: var(--secondary-emerald, #10B981); font-weight: bold;"><strong>+96.78%</strong></td>
+            </tr>
+            <tr>
+              <td><strong>CYBERT + DAE (Control)</strong></td>
+              <td>Unsupervised</td>
+              <td>$0.7051$</td>
+              <td>0.00%</td>
+              <td>1.13%</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>Supervised XGBoost Baseline</strong></td>
+              <td>Supervised</td>
+              <td>$0.8863$</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>Proposed DAE + PCA-195 ($N=30$ runs)</strong></td>
+              <td>Unsupervised</td>
+              <td><strong>$0.9187$</strong></td>
+              <td colspan="2">95% CI: $[0.8914, 0.9459]$</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card highlight" style="margin-top: 1rem;">
+          <p><strong>🚨 74.67% Operational Reduction in False Alarms:</strong> At matched sensitivity ($\text{Recall} = 14.29\%$), false alarms drop from 0.75% to <strong>0.19%</strong>, directly solving the primary cost driver in Security Operations Centers.</p>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 8</h4>
+          <p>Guide the audience through Table 2: point out the 0.9516 peak, the massive 74.7% drop in FPR, and the 96.78% explainability score.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 9: Supervised vs Unsupervised -->
+      <section class="slide" id="slide-9">
+        <div class="slide-header">
+          <span class="sprint-badge badge-demo">06 / Benchmarking</span>
+          <h2>Challenging the Supervised Machine Learning Ceiling</h2>
+          <div class="subtitle">Calibrated unsupervised reconstruction systematically outperforms supervised XGBoost</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card accent-amber">
+            <h3>The Classical Supervised Assumption</h3>
+            <p>Conventional machine learning assumes that supervised classifiers—having explicit access to attack labels—define the upper performance bound.</p>
+            <p style="margin-top: 0.5rem;">• <strong>Hyper-optimized Supervised XGBoost:</strong> Mean AUC-ROC = <strong>$0.8863$</strong>.</p>
+            <p>• <strong>Vulnerability:</strong> Extreme class imbalance (&lt; 0.004%) causes tree ensembles to overfit to seen signatures and struggle with high-dimensional provenance manifolds.</p>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>Unsupervised Superiority ($N = 30$ Runs)</h3>
+            <p>Our proposed unsupervised pipeline requires <em>zero</em> labeled malicious samples during training:</p>
+            <p style="margin-top: 0.5rem;">• <strong>Proposed DAE + PCA-195:</strong> Mean AUC-ROC = <strong>$0.9187$</strong>.</p>
+            <p>• <strong>Statistical Rigor:</strong> 95% Confidence Interval = <strong>$[0.8914, 0.9459]$</strong>.</p>
+            <p>• Systematically outperforms supervised XGBoost across 30 independent random initializations ($p &lt; 0.01$).</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 9</h4>
+          <p>Highlight the significance: an unsupervised model outperforming supervised learning proves that modeling benign manifolds is superior to overfitting sparse attack signatures.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 10: XAI & Clever Hans -->
+      <section class="slide" id="slide-10">
+        <div class="slide-header">
+          <span class="sprint-badge badge-practice">07 / Explainable AI</span>
+          <h2>Unmasking the "Clever Hans" Effect via Integrated Gradients</h2>
+          <div class="subtitle">Verifying whether detections are driven by genuine cyber threats or superficial formatting</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card accent-red">
+            <h3>The RoBERTa Illusion (−32.60% Faithfulness)</h3>
+            <p>RoBERTa's high validation AUC was an artifact of shortcut learning:</p>
+            <p>• Zeroing out top attributed tokens <em>increased</em> reconstruction error.</p>
+            <p>• Gradients targeted template syntax, sentence lengths, and repetitive OS strings.</p>
+            <p>• <strong>Verdict:</strong> High validation score, but clinically unfaithful and dangerous for SOC incident triage.</p>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>SecureBERT Grounding (+96.78% Faithfulness)</h3>
+            <p>Calibrated SecureBERT demonstrates genuine semantic threat comprehension:</p>
+            <p>• Attributions concentrate directly on attack artifacts: <code>burnout.bat</code>, <code>meterpreter</code>, <code>metasploit</code>.</p>
+            <p>• Zeroing top 10% attributed tokens systematically collapses reconstruction error.</p>
+            <p>• <strong>Verdict:</strong> Produces verifiable, trustworthy evidence for forensic incident response.</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 10</h4>
+          <p>Explain the "Clever Hans" effect: RoBERTa was triggering on punctuation and sentence length. Calibrated SecureBERT is the only model with 96.8% verified faithfulness.</p>
+        </aside>
+      </section>
+
+      <!-- SLIDE 11: Conclusions & Future Work -->
+      <section class="slide" id="slide-11">
+        <div class="slide-header">
+          <span class="sprint-badge badge-lec">08 / Summary &amp; Outlook</span>
+          <h2>Principal Takeaways &amp; Future Research</h2>
+          <div class="subtitle">Toward certified, privacy-preserving semantic anomaly detection across enterprise hosts</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card accent-teal">
+            <h3>1. Manifold Calibration</h3>
+            <p>Domain-adapted language models cannot be treated as drop-in replacements without geometric auditing. Conformal scaling restores dynamic range while preserving cosine angles.</p>
+          </div>
+
+          <div class="card accent-purple">
+            <h3>2. Scope &amp; Limitations</h3>
+            <p>Current benchmarks are bounded to DARPA TC Linux. Cross-OS generalization (Windows/macOS) and stealthy low-and-slow APT distributions remain key frontiers.</p>
+          </div>
+
+          <div class="card accent-emerald">
+            <h3>3. Federated Edge Defense</h3>
+            <p>Deploying self-attention autoencoders via Federated Learning across distributed endpoints to collaboratively train detection models without centralizing sensitive host logs.</p>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <h4>🎙️ Presenter Notes — Slide 11</h4>
+          <p>Conclude the talk: thank the audience and committee, reiterate CISSA and ISPGaya collaboration, and invite questions.</p>
+        </aside>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls & Action Bar -->
+    <footer class="bottom-bar">
+      <div class="controls-left">
+        <button class="btn-ctrl btn-circle" id="btn-prev" title="Previous (← / Left Click)">&lt;</button>
+      </div>
+
+      <div class="controls-right">
+        <button class="btn-ctrl btn-circle" id="btn-next" title="Next (→ / Right Click)">&gt;</button>
+        <span class="slide-counter">01 / 11</span>
+        <button class="btn-ctrl btn-circle" id="btn-help" title="Shortcuts Help (?)">?</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Master Engine Script -->
+  <script src="Lousix/script.js"></script>
+</body>
+</html>

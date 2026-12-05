@@ -5,6 +5,7 @@ Published slide decks, served by GitHub Pages.
 | Deck | Authors | Language |
 | --- | --- | --- |
 | [Evaluation Metrics for ML/AI: One Case, Six Questions](site/ml-evaluation-metrics/) | Fábio Chicout, Pedro Liberal | English, speaker notes in Portuguese |
+| [Calibrated Semantic Manifolds for Robust Unsupervised APT Detection](site/ispgaya-2026-apt-detection/) | Fábio Chicout, Luciano Cabral, Justino Lourenço, Wellison Santos, Milton Lima | English |
 
 Slide content belongs to its authors.
 

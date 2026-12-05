@@ -10,7 +10,7 @@ Slide content belongs to its authors.
 
 Each deck folder carries a copy of the files it needs:
 
-- Lousix presentation engine (`styles.css`, `script.js`), copied from commit `325aafd`. `script.js` bundles [Prism](https://prismjs.com) (MIT).
+- Lousix presentation engine (`styles.css`, `script.js`), copied from commit `fab727b`. `script.js` bundles [Prism](https://prismjs.com) (MIT).
 - [MathJax](https://www.mathjax.org) (`mathjax/tex-svg.js`), Apache License 2.0.
 
 Every push to `main` publishes `site/`.

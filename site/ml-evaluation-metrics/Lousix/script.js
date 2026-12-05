@@ -496,6 +496,70 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // --------------------------------------------------------------------------
+  // Matomo analytics (opt-in)
+  // <html data-matomo-url="https://matomo.example.com/" data-matomo-site-id="1">
+  // Optional: data-matomo-hosts, data-matomo-cookies, data-matomo-slides
+  // --------------------------------------------------------------------------
+  const trackSlide = (() => {
+    const off = () => {};
+    const cfg = document.documentElement.dataset;
+    const siteId = (cfg.matomoSiteId || '').trim();
+    if (!cfg.matomoUrl && !siteId) return off;
+
+    let base;
+    try { base = new URL(cfg.matomoUrl.replace(/\/*$/, '/'), location.href); } catch (e) { base = null; }
+    if (!base || !/^https?:$/.test(base.protocol) || !/^\d+$/.test(siteId)) {
+      console.warn('Lousix: Matomo needs data-matomo-url (http or https) and a numeric data-matomo-site-id.');
+      return off;
+    }
+
+    // Count published decks only: never file://, and localhost only when listed
+    const host = location.hostname.toLowerCase();
+    const listed = (cfg.matomoHosts || '').toLowerCase().split(',').map((h) => h.trim()).filter(Boolean);
+    const local = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+    if (!/^https?:$/.test(location.protocol) || (listed.length ? !listed.includes(host) : local)) return off;
+
+    // A deck with its own Matomo snippet keeps it; counting twice would be worse
+    if (window._paq) {
+      console.warn('Lousix: this page already has a Matomo tracker, so data-matomo-* is ignored.');
+      return off;
+    }
+
+    window._paq = [];
+    if (cfg.matomoCookies !== 'true') window._paq.push(['disableCookies']);
+    window._paq.push(['setTrackerUrl', new URL('matomo.php', base).href]);
+    window._paq.push(['setSiteId', siteId]);
+    window._paq.push(['trackPageView']);
+    window._paq.push(['enableLinkTracking']);
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = new URL('matomo.js', base).href;
+    document.head.appendChild(tag);
+
+    if (cfg.matomoSlides === 'false') return off;
+
+    // One event per slide the viewer stays on; slides flipped past are not counted
+    let timer = null;
+    let pending = -1;
+    let sent = -1;
+    return (slide, index) => {
+      if (index === pending) return;
+      clearTimeout(timer);
+      pending = -1;
+      if (index === sent || !slide) return;
+      pending = index;
+      timer = setTimeout(() => {
+        pending = -1;
+        sent = index;
+        const heading = slide.querySelector('h1, h2, h3');
+        const title = (heading ? heading.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 100);
+        const name = `${String(index + 1).padStart(2, '0')} ${title}`.trim();
+        window._paq.push(['trackEvent', 'Slides', document.title, name]);
+      }, 1000);
+    };
+  })();
+
   // Main UI & Active Slide State Updater
   function updateSlide(index, subStep = 0) {
     if (document.body.classList.contains('print-mode')) return;
@@ -545,6 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updatePresenterNotes(activeSlide);
+    trackSlide(activeSlide, currentSlideIndex);
 
     if (history.replaceState && !document.body.classList.contains('print-mode')) {
       history.replaceState(null, '', `#${currentSlideIndex + 1}`);
